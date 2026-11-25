@@ -15,8 +15,8 @@ What you can see depends on your role. If a button in this guide is missing for 
 **Cloud mode (shared online database)**
 1. Open the App’s web address. It must start with `https://`.
 2. Tap **Create account → Start my business**. Enter your name, your **business name**, email, mobile number and a password.
-3. Open the confirmation email (check spam). Tap the link.
-4. Sign in. You are the admin of your business, with a **15-day free trial** of every feature for your whole team.
+3. Sign in immediately; no email or mobile verification is required. The email is used for password recovery, and the mobile number must use valid Indian format.
+4. You are the admin of your business, with a **15-day free trial** of every feature for your whole team.
 
 **Device mode (data only on this device)**
 1. Open the App. It asks you to **Create the admin account**.
@@ -51,7 +51,7 @@ What you can see depends on your role. If a button in this guide is missing for 
 ### 1.4 Add your team
 **Cloud mode**
 1. Open **Settings → Users & access**. At the top is your **company code** (8 letters and numbers). Tap **Copy invite link** and send it to your staff on WhatsApp, or tell them the code.
-2. They open the link (or tap **Create account → Join my company** and type the code), fill in their details and confirm their email.
+2. They open the link (or tap **Create account → Join my company** and type the code) and fill in their details. Email and mobile ownership are not verified.
 3. They see “Waiting for approval”.
 4. You open **Settings → Users & access → Edit** on each person, choose a role (Manager, Sales, Technician, Accounts) and **Save**.
 - If the code reaches the wrong people, tap **Change code**. The old code stops working; people who already joined are not affected.
@@ -365,13 +365,12 @@ It then opens full-screen with its own icon.
 
 ## 6. Your account
 
-- **Create account:** name, email, mobile number and password. In cloud mode you must confirm your email with the link we send and your mobile with an SMS code before using the app. On a device nothing can be emailed or texted, so neither is checked there.
+- **Create account:** name, valid email, Indian mobile number and password. Cloud mode checks the format but does not verify email or mobile ownership. Use an email you can access for password recovery.
 - **Change password:** Settings → My account → Change my password.
-- **Forgot password:** on the sign-in page tap **Forgot password?**, then pick **By email** or **By mobile number**.
+- **Forgot password:** on the sign-in page tap **Forgot password?**. Email reset is available now; phone reset is shown as coming soon and requires SMS verification, which will be added in a future update.
   - Cloud, by email: open the link we email you.
-  - Cloud, by mobile number: **Send code by SMS** → type the code → choose a new password. Email and SMS are alternatives; you only need one reset method.
   - Device mode: there is no server to send email or SMS from, so staff ask the admin for a new password; the admin enters their email **or** mobile number and the recovery code.
-- **Mobile number:** required and verified for every cloud account. Change yours in **Settings → My account → Change mobile number**. In cloud mode, confirm it is you with the code emailed to you, then confirm the new number with an SMS code; in device mode type your current password. Accounts made before this was required are asked for it at the next sign-in.
+- **Mobile number:** required and checked for valid Indian format, but not verified in this release. Change yours in **Settings → My account → Change mobile number**. Changing an existing number in cloud mode requires an email code to protect your account; the new mobile itself is not verified.
 - **Delete my account:** Settings → My account → Delete my account → type **DELETE** → tap the button.
   - Your login is removed at once.
   - Business records you created stay with the company.
@@ -386,7 +385,7 @@ It then opens full-screen with its own icon.
 |---|---|
 | “Secure connection needed” | Open the address starting with `https://`. |
 | “Waiting for approval” | Ask the admin to give you a role in Settings → Users & access. |
-| Sign-up or reset email never arrives | Check spam. The admin may need to set up an email sender (SMTP) in Supabase. |
+| Password-reset email never arrives | Check spam. The admin must configure a working SMTP sender in Supabase and disable any misconfigured email hook. |
 | “You do not have permission to do this” | Your role cannot change this app. Ask a manager. |
 | “Cannot delete: it is used by…” | Delete or change the linked records first. Only admins and managers can delete. |
 | “Invoices cannot be deleted” | Cancel the invoice instead. Delete its payments first if it has any. |

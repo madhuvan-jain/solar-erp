@@ -8,15 +8,17 @@
 -- That is enforced HERE, in the database: no change to the website or the app can get around it.
 --
 -- Whoever signs up without a company code starts a business and is its admin; staff join with the company code.
+-- Email confirmation is disabled for this release. Email is validated for format; mobile is a contact number
+-- validated as Indian format but not verified or used to limit free trials until SMS is added.
 -- ============================================================================
 create table if not exists public.app_config (id int primary key default 1 check (id = 1), owner_email text not null default '');
 alter table public.app_config alter column owner_email set default ''; -- (no longer used: was the single owner's email)
 -- A random secret per database, so hashed enquiry addresses cannot be reversed by trying every IP.
 alter table public.app_config add column if not exists enquiry_salt text not null default md5(random()::text || clock_timestamp()::text);
 insert into public.app_config (id) values (1) on conflict (id) do nothing;
--- Once SMS codes work (Supabase → Authentication → Providers → Phone, and VITE_PHONE_OTP=1 for the app), switch on:
+-- For a future SMS-verification release, after configuring the provider and deploying the matching app, switch on:
 --   update public.app_config set trial_needs_sms = true;
--- A free trial then needs the owner's mobile number confirmed by an SMS code, so made-up numbers get no trial.
+-- A free trial then also needs the owner's mobile number confirmed by an SMS code.
 alter table public.app_config add column if not exists trial_needs_sms boolean not null default false;
 
 create table if not exists public.profiles (
@@ -31,12 +33,14 @@ create table if not exists public.profiles (
 -- Per-app access the admin changed from the role's preset, e.g. {"crm": "own", "finance": "none"} (see my_level).
 alter table public.profiles add column if not exists access jsonb not null default '{}';
 
--- Mobile numbers, one per account and never shared by two. Kept apart from profiles so that only
--- the person and the admin can read them (colleagues see names and emails only).
+-- Contact mobile numbers are format-validated but not verified in the current release, so numbers may be shared.
+-- Kept apart from profiles so only the person and admin can read them (colleagues see names and emails only).
 create table if not exists public.user_phones (
   id uuid primary key references public.profiles on delete cascade,
-  phone text not null unique check (phone ~ '^\+91[6-9][0-9]{9}$')
+  phone text not null check (phone ~ '^\+91[6-9][0-9]{9}$')
 );
+-- Older deployments used the number as an unverified unique identifier. It is now contact-only.
+alter table public.user_phones drop constraint if exists user_phones_phone_key;
 
 create table if not exists public.records (
   id uuid primary key,
@@ -215,16 +219,15 @@ $$;
 
 create or replace function public.my_role() returns text
 language sql stable security definer set search_path = public as $$
-  -- Cloud access is granted only after both identities are confirmed in Supabase Auth.
   select p.role from public.profiles p join auth.users u on u.id = p.id
-  where p.id = auth.uid() and p.active and u.email_confirmed_at is not null and u.phone_confirmed_at is not null
+  where p.id = auth.uid() and p.active
 $$;
 
 -- The business of the signed-in person (also while waiting for approval).
 create or replace function public.my_business() returns uuid
 language sql stable security definer set search_path = public as $$
   select p.business_id from public.profiles p join auth.users u on u.id = p.id
-  where p.id = auth.uid() and p.active and u.email_confirmed_at is not null and u.phone_confirmed_at is not null
+  where p.id = auth.uid() and p.active
 $$;
 
 -- In its free trial or a paid period. Afterwards the business can read everything but change nothing.
@@ -245,8 +248,7 @@ language sql stable security definer set search_path = public as $$
     (select enquiry_salt from public.app_config where id = 1) || ':' || lower(trim(p_value)), 'UTF8')), 'hex') end
 $$;
 
--- When the owner's email (and, with SMS codes, their mobile number) is confirmed: the business keeps its free trial
--- only if neither was used for a free trial before; otherwise it starts without one (it can still buy a plan).
+-- Claim a free trial by email; include the mobile only when SMS verification is explicitly required.
 create or replace function public.claim_trial(p_user uuid) returns void
 language plpgsql security definer set search_path = public as $$
 declare
@@ -258,12 +260,12 @@ begin
   select id into b from public.businesses where owner_id = p_user order by created_at limit 1;
   if b is null then return; end if;
   select email, email_confirmed_at, phone, phone_confirmed_at into u from auth.users where id = p_user;
-  if u.email_confirmed_at is null then return; end if; -- only an email that is really theirs counts
+  if u.email_confirmed_at is null then return; end if;
   keys := array_remove(array[
     public.trial_key('email', u.email),
     public.trial_key('phone', case
-      when sms then case when u.phone_confirmed_at is not null and coalesce(u.phone, '') <> '' then '+' || ltrim(u.phone, '+') end
-      else (select phone from public.user_phones where id = p_user) end)
+      when sms and u.phone_confirmed_at is not null and coalesce(u.phone, '') <> '' then '+' || ltrim(u.phone, '+')
+      else null end)
   ], null);
   perform pg_advisory_xact_lock(hashtext('trial-claims'));
   if exists (select 1 from public.trial_claims where key = any(keys) and business_id is distinct from b) then
@@ -390,6 +392,7 @@ declare
   v_name text := left(coalesce(nullif(trim(new.raw_user_meta_data->>'name'), ''), split_part(new.email, '@', 1)), 120);
   v_business uuid;
 begin
+  if v_phone is null then raise exception 'ERP: Enter a valid 10-digit Indian mobile number.'; end if;
   if v_code <> '' then
     -- Joining a colleague's business: waits for its admin's approval.
     select id into v_business from public.businesses where join_code = v_code;
@@ -397,28 +400,15 @@ begin
     insert into public.profiles (id, name, email, role, business_id) values (new.id, v_name, new.email, 'pending', v_business);
   else
     -- A new business of its own, with the free trial; the person signing up is its admin.
-    -- It needs a mobile number, and each number gets one free trial (checked below).
-    if v_phone is null then raise exception 'ERP: Enter your mobile number to start the free trial.'; end if;
     insert into public.businesses (owner_id, name)
       values (new.id, left(coalesce(nullif(trim(new.raw_user_meta_data->>'business_name'), ''), v_name), 120))
       returning id into v_business;
     insert into public.profiles (id, name, email, role, business_id) values (new.id, v_name, new.email, 'admin', v_business);
   end if;
-  -- The app sends the mobile number with the sign-up; a number another account has is refused (the sign-up fails),
-  -- so one mobile number gets one free trial.
-  if v_phone is not null then
-    -- A sign-up that was never confirmed (after a day) cannot hold a number: it is released for the real person.
-    delete from public.user_phones up using auth.users u
-      where up.phone = v_phone and u.id = up.id and u.email_confirmed_at is null and u.id <> new.id
-        and coalesce(u.created_at, now()) < now() - interval '1 day';
-    if exists (select 1 from public.user_phones where phone = v_phone) then
-      raise exception 'ERP: This mobile number is already used by another account.';
-    end if;
-    insert into public.user_phones (id, phone) values (new.id, v_phone);
-  end if;
+  -- The number is a contact detail only until the person proves control of it with SMS.
+  insert into public.user_phones (id, phone) values (new.id, v_phone);
   insert into public.user_business (user_id, business_id) values (new.id, v_business) on conflict (user_id) do nothing;
-  -- (Projects that confirm emails automatically: the trial is claimed now; otherwise when the email is confirmed.)
-  if new.email_confirmed_at is not null then perform public.claim_trial(new.id); end if;
+  perform public.claim_trial(new.id);
   return new;
 end $$;
 
@@ -431,9 +421,8 @@ language sql stable set search_path = public as $$
     where a->>'method' in ('otp', 'magiclink') and (a->>'timestamp')::bigint > extract(epoch from now()) - 900)
 $$;
 
--- Sets a mobile number: your own, or anyone's if you are the admin. With SMS codes switched on, your own
--- number must be the one you confirmed with a code (Supabase keeps it on the login), so nobody can point
--- password resets at a number they do not hold.
+-- Sets a contact mobile number: your own, or anyone's if you are the admin. Phone ownership is not verified
+-- in this release; SMS recovery and its confirmation checks are reserved for a future update.
 create or replace function public.set_user_phone(p_id uuid, p_phone text) returns void
 language plpgsql security definer set search_path = public as $$
 declare v text := public.to_mobile(p_phone); me uuid := auth.uid();
@@ -444,16 +433,9 @@ begin
   end if;
   if v is null then raise exception 'ERP: Enter a valid 10-digit Indian mobile number.'; end if;
   if not exists (select 1 from public.profiles where id = p_id and business_id = public.my_business()) then raise exception 'ERP: This user no longer exists.'; end if;
-  if exists (select 1 from public.user_phones where phone = v and id <> p_id) then
-    raise exception 'ERP: This mobile number is already used by another account.';
-  end if;
   -- Changing your own existing number needs a fresh email code, so a stolen session cannot redirect password resets.
   if p_id = me and exists (select 1 from public.user_phones where id = me and phone <> v) and not public.recent_email_code() then
     raise exception 'ERP: Confirm with the code we emailed you first.';
-  end if;
-  if p_id = me and exists (select 1 from auth.users u where u.id = me and u.phone_confirmed_at is not null
-                           and u.phone is not null and '+' || ltrim(u.phone, '+') <> v) then
-    raise exception 'ERP: Confirm this mobile number with the SMS code first.';
   end if;
   insert into public.user_phones (id, phone) values (p_id, v) on conflict (id) do update set phone = excluded.phone;
 end $$;
@@ -1303,6 +1285,9 @@ insert into public.user_business (user_id, business_id)
 insert into public.trial_claims (key, business_id)
   select k, b.id from public.businesses b join auth.users u on u.id = b.owner_id
   cross join lateral unnest(array_remove(array[public.trial_key('email', u.email),
-    public.trial_key('phone', (select phone from public.user_phones where id = u.id))], null)) k
+    public.trial_key('phone', case
+      when coalesce((select trial_needs_sms from public.app_config where id = 1), false)
+        and u.phone_confirmed_at is not null and coalesce(u.phone, '') <> '' then '+' || ltrim(u.phone, '+')
+      else null end)], null)) k
   where u.email_confirmed_at is not null
   on conflict (key) do nothing;

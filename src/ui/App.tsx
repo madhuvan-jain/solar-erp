@@ -86,12 +86,14 @@ export function App({ backend, landingPage = false }: { backend: Backend; landin
   /** `fresh` = an actual sign-in (start on the dashboard); otherwise a reload keeps the current page. */
   const enter = async (user: AppUser, fresh = true) => {
     store.user = user;
-    // Every account needs a mobile number (confirmed by SMS code when that is switched on).
-    try {
-      if ((await backend.mobileStatus(user)) !== 'verified') return setPhase({ kind: 'mobile', user, fresh });
-    } catch (e) {
-      setPhase({ kind: 'error', message: errorText(e) });
-      return;
+    // SMS verification remains an optional future feature; never block current email/password accounts on it.
+    if (backend.mode === 'cloud' && backend.phoneOtp) {
+      try {
+        if ((await backend.mobileStatus(user)) !== 'verified') return setPhase({ kind: 'mobile', user, fresh });
+      } catch (e) {
+        setPhase({ kind: 'error', message: errorText(e) });
+        return;
+      }
     }
     if (user.role === 'pending') return setPhase({ kind: 'pending', user });
     setPhase({ kind: 'loading' });

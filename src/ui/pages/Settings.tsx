@@ -503,7 +503,7 @@ function UsersCard() {
                   onChange={(e) => setEditing({ ...editing, phone: e.target.value.replace(/[^\d +-]/g, '') })} />
                 <span className="help">{store.backend.phoneOtp && editing.id !== store.user!.id
                   ? 'Required. Password-reset codes go to the number the person confirmed themselves; ask them to update it in Settings.'
-                  : 'Required. 10-digit Indian mobile number.'}</span>
+                  : 'Required. Valid 10-digit Indian mobile number; not verified.'}</span>
               </div>
               <div className="field"><label htmlFor="u-role">Role</label>
                 {/* A role is a starting template: choosing one resets every app to that role's access. */}
@@ -564,7 +564,7 @@ function AccessRights({ user, onChange }: { user: AppUser; onChange: (a: AppUser
   );
 }
 
-/** The signed-in user's own mobile number (confirmed by SMS code when that is switched on). */
+/** The signed-in user's contact mobile number; SMS verification is a future optional feature. */
 function MobileCard() {
   const store = useStore();
   const { toast } = useFeedback();
@@ -574,7 +574,7 @@ function MobileCard() {
     <div className="card">
       <h2>My mobile number</h2>
       <p>{me.phone ? <strong>{formatMobile(me.phone)}</strong> : <span className="badge warn">Not added</span>}</p>
-      <p className="muted small">{store.backend.phoneOtp ? 'Used to reset your password with an SMS code.' : 'Required for every account. Only you and the admin can see it.'}</p>
+      <p className="muted small">{store.backend.phoneOtp ? 'Used for SMS password recovery after it is confirmed.' : 'Used for contact. The number is not verified; only you and the admin can see it.'}</p>
       {open
         ? <ChangeMobile hasNumber={!!me.phone} onCancel={() => setOpen(false)} onDone={async (phone) => {
             store.user = { ...me, phone };

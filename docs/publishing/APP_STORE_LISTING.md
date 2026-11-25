@@ -11,7 +11,7 @@ The iPhone app is the same app as the website, in a native wrapper made with **C
 - **Guideline 5.1.1(v) (Account deletion):** apps that let people create an account must let them delete it inside the app. **The App meets this:** **Settings → My account → Delete my account** (type DELETE to confirm) deletes the login and profile straight away; when the last person of a business deletes their account, the business and its records are deleted at once, and its uploaded files within 15 days. The only active admin must first make someone else an admin while others remain.
 - **Guideline 2.1:** reviewers need a working demo account whose business has an active plan (give it a long free period, `GO-LIVE-STEPS.md` step 6), and must be able to reach every feature.
 
-Before submitting, test on a real iPhone: sign-up, “Use my location”, the site camera, email confirmation, password reset, file upload, export and backup (share sheet), print / save as PDF, WhatsApp and phone links.
+Before submitting, test on a real iPhone: sign-up, “Use my location”, the site camera, email password reset, file upload, export and backup (share sheet), print / save as PDF, WhatsApp and phone links.
 
 ## App information
 

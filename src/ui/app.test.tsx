@@ -758,7 +758,7 @@ describe('app — mobile number and SMS codes', () => {
     expect(screen.getByRole('button', { name: 'Reset with an SMS code instead' })).toBeInTheDocument();
   });
 
-  it('cloud signup stays disabled until SMS verification is configured', async () => {
+  it('cloud signup works without SMS verification while validating Indian mobile numbers', async () => {
     window.location.hash = '#/';
     const backend = new LocalBackend();
     Object.assign(backend, {
@@ -770,11 +770,20 @@ describe('app — mobile number and SMS codes', () => {
     render(<App backend={backend} />);
     const user = userEvent.setup();
     await user.click(await screen.findByRole('button', { name: 'Create account' }));
-    expect(await screen.findByRole('status')).toHaveTextContent(/configures an SMS provider and enables mobile verification/);
-    expect(screen.getByRole('button', { name: 'Create account' })).toBeDisabled();
+    expect(await screen.findByRole('heading', { name: 'Start your free trial' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Create account' })).toBeEnabled();
+    expect(screen.getByText(/checked for valid format, but are not verified during sign-up/)).toBeInTheDocument();
+    await user.type(screen.getByLabelText('Your name'), 'Cloud Owner');
+    await user.type(screen.getByLabelText('Business name'), 'Sunrise Solar');
+    await user.type(screen.getByLabelText('Email'), 'owner@example.com');
+    await user.type(screen.getByLabelText('Mobile number'), '98765 43210');
+    await user.type(screen.getByLabelText('Password'), 'password123');
+    await user.type(screen.getByLabelText('Confirm password'), 'password123');
+    await user.click(screen.getByRole('button', { name: 'Create account' }));
+    expect(await screen.findByRole('heading', { name: /Hello, Cloud/ })).toBeInTheDocument();
   });
 
-  it('cloud users cannot bypass mobile verification when SMS is not configured', async () => {
+  it('cloud users can sign in without mobile verification when SMS is not enabled', async () => {
     window.location.hash = '#/';
     const backend = new LocalBackend();
     await backend.setupAdmin('Boss', 'boss@example.com', 'password123', '9876543210');
@@ -784,9 +793,19 @@ describe('app — mobile number and SMS codes', () => {
       mobileStatus: async () => 'unverified',
     });
     render(<App backend={backend} />);
-    expect(await screen.findByRole('heading', { name: 'Confirm your mobile number' })).toBeInTheDocument();
-    expect(screen.getByText(/access will remain blocked until verification is complete/)).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Save and continue' })).not.toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /Hello, Boss/ })).toBeInTheDocument();
+  });
+
+  it('shows phone password recovery as a future option when SMS is not enabled', async () => {
+    window.location.hash = '#/';
+    const backend = new LocalBackend();
+    Object.assign(backend, { mode: 'cloud', phoneOtp: false, needsSetup: async () => false, currentUser: async () => null });
+    render(<App backend={backend} />);
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: 'Forgot password?' }));
+    expect(await screen.findByRole('button', { name: 'By email' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'By phone number (coming soon)' })).toBeDisabled();
+    expect(screen.getByRole('status')).toHaveTextContent(/planned for a future update/);
   });
 });
 

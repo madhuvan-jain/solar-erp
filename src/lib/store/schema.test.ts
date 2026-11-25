@@ -67,6 +67,7 @@ beforeAll(async () => {
   const sql = readFileSync('supabase/schema.sql', 'utf8');
   await db.exec(sql);
   await db.exec(sql); // must be safe to re-run
+  await db.exec(readFileSync('supabase/migrations/20261126_account_contact_without_verification.sql', 'utf8'));
   await db.exec(GRANTS);
   await signup('owner', 'Owner@Biz.com', true, '9555500001');
   const biz = (await q('select b.id, b.join_code from businesses b join profiles p on p.business_id = b.id where p.id = $1', [ids.owner])).rows[0];
@@ -82,13 +83,14 @@ beforeAll(async () => {
 }, 60000);
 
 describe('database rules', () => {
-  it('does not expose a business to accounts until both email and mobile are verified', async () => {
-    await signup('email-unverified', 'email-unverified@biz.com', false, '9000000999');
-    await signup('phone-unverified', 'phone-unverified@biz.com', true, '9000000998', { verifiedPhone: false });
+  it('allows active users to access their business without email or mobile verification', async () => {
+    await signup('email-unverified', 'email-unverified@biz.com', false, '9000000999', { code: ownerCode });
+    await signup('phone-unverified', 'phone-unverified@biz.com', true, '9000000998', { code: ownerCode, verifiedPhone: false });
+    await q(`update profiles set role = 'sales' where id in ($1, $2)`, [ids['email-unverified'], ids['phone-unverified']]);
     for (const who of ['email-unverified', 'phone-unverified']) {
       const { rows } = await as(who, () => q('select public.my_role() as role, public.my_business() as business'));
-      expect(rows[0]).toEqual({ role: null, business: null });
-      expect((await as(who, () => q('select * from records'))).rows).toHaveLength(0);
+      expect(rows[0]).toEqual({ role: 'sales', business: ownerBiz });
+      await expect(as(who, () => insert('leads', { name: `Unverified ${who}`, phone: '9000000997' }))).resolves.toMatchObject({ entity: 'leads' });
     }
     expect((await as('owner', () => q('select public.my_business() as business'))).rows[0].business).toBe(ownerBiz);
   });
@@ -282,12 +284,11 @@ describe('database rules', () => {
     expect((await q(`select count(*)::int as n from auth.users where id = $1`, [ids.leaver])).rows[0].n).toBe(0);
   });
 
-  it('an unconfirmed sign-up cannot hold someone else\'s mobile number for more than a day', async () => {
+  it('unverified contact numbers can be shared without blocking sign-up', async () => {
     await signup('holder', 'holder@x.com', false, '9000007001');
-    await expect(signup('realperson', 'real@biz.com', true, '9000007001')).rejects.toThrow(/already used/);
-    await q(`update auth.users set created_at = now() - interval '2 days' where id = $1`, [ids.holder]);
     await signup('realperson', 'real@biz.com', true, '9000007001');
-    expect((await q(`select id from user_phones where phone = '+919000007001'`)).rows.map((r) => r.id)).toEqual([ids.realperson]);
+    expect((await q(`select id from user_phones where phone = '+919000007001' order by id`)).rows.map((r) => r.id).sort())
+      .toEqual([ids.holder, ids.realperson].sort());
   });
 
   it('web enquiries: a bot that fills the hidden field is ignored; the limit uses the real visitor address', async () => {
@@ -343,17 +344,16 @@ describe('database rules', () => {
     for (const r of rows) expect(String(r.ip)).toMatch(/^[0-9a-f]{32}$/);
   });
 
-  it('mobile numbers: saved at sign-up, one per account, readable only by the person and the admin', async () => {
+  it('mobile numbers: validated at sign-up, shareable, and readable only by the person and the admin', async () => {
     await signup('mob1', 'mob1@biz.com', true, '+91 98765 43210');
     await signup('mob2', 'mob2@biz.com', true, '098765-11111');
     await q(`update profiles set role = 'sales' where id in ($1, $2)`, [ids.mob1, ids.mob2]);
     expect((await q('select phone from user_phones where id = $1', [ids.mob1])).rows[0].phone).toBe('+919876543210');
     expect((await q('select phone from user_phones where id = $1', [ids.mob2])).rows[0].phone).toBe('+919876511111');
-    // Another account cannot take a number that is already used: the whole sign-up fails.
-    await expect(signup('mobdup', 'dup@biz.com', true, '9876543210')).rejects.toThrow(/already used/);
-    expect((await q('select * from auth.users where email = $1', ['dup@biz.com'])).rows).toHaveLength(0);
-    // Not a mobile number: nothing stored (the app refuses it before sign-up).
-    await signup('mobbad', 'bad@biz.com', true, '12345');
+    await signup('mobdup', 'dup@biz.com', true, '9876543210');
+    expect((await q(`select count(*)::int n from user_phones where phone = '+919876543210'`)).rows[0].n).toBe(2);
+    // The database enforces Indian mobile format too, even if a client bypasses the form.
+    await expect(signup('mobbad', 'bad@biz.com', true, '12345')).rejects.toThrow(/valid 10-digit Indian mobile/);
     expect((await q('select * from user_phones where id = $1', [ids.mobbad])).rows).toHaveLength(0);
 
     const seen = (who: string) => as(who, () => q('select id from user_phones')).then((r) => r.rows.map((x) => x.id));
@@ -365,7 +365,8 @@ describe('database rules', () => {
     await expect(as('mob1', () => q(`insert into user_phones (id, phone) values ($1, '+919999988888')`, [ids.sales]))).rejects.toThrow();
   });
 
-  it('set_user_phone: own number or admin only, valid, unique, and the SMS-confirmed one when codes are on', async () => {
+  it('set_user_phone: own number or admin only, valid, and the SMS-confirmed one when codes are on', async () => {
+    expect((await as('mob1', () => q('select public.my_role() as role'))).rows[0].role).toBe('sales');
     // Changing your own existing number needs a code from your email in the last 15 minutes.
     await expect(as('mob1', () => q('select set_user_phone($1, $2)', [ids.mob1, '7000012345']))).rejects.toThrow(/code we emailed/);
     const stale = { amr: [{ method: 'otp', timestamp: Math.floor(Date.now() / 1000) - 3600 }] };
@@ -377,14 +378,15 @@ describe('database rules', () => {
     await as('mob1', () => q('select set_user_phone($1, $2)', [ids.mob1, '+91 70000 12345'])); // same number again: no code needed
     await expect(as('mob1', () => q('select set_user_phone($1, $2)', [ids.mob2, '7000099999']))).rejects.toThrow(/Only an admin/);
     await expect(as('mob1', () => q('select set_user_phone($1, $2)', [ids.mob1, '5000012345']), fresh)).rejects.toThrow(/valid 10-digit/);
-    await expect(as('mob1', () => q('select set_user_phone($1, $2)', [ids.mob1, '+91 98765 11111']), fresh)).rejects.toThrow(/already used/);
+    await as('owner', () => q('select set_user_phone($1, $2)', [ids.sales, '+91 98765 11111']));
+    expect((await q('select phone from user_phones where id = $1', [ids.sales])).rows[0].phone).toBe('+919876511111');
     await expect(as(null, () => q('select set_user_phone($1, $2)', [ids.mob1, '7000012345']))).rejects.toThrow();
     await as('owner', () => q('select set_user_phone($1, $2)', [ids.sales, '8000012345']));
     expect((await q('select phone from user_phones where id = $1', [ids.sales])).rows[0].phone).toBe('+918000012345');
-    // With SMS codes on, Supabase keeps the confirmed number on the login; a different one is refused.
+    // A previously confirmed number does not restrict contact updates in this release.
     await q(`update auth.users set phone = '917000012345', phone_confirmed_at = now() where id = $1`, [ids.mob1]);
-    await expect(as('mob1', () => q('select set_user_phone($1, $2)', [ids.mob1, '7000054321']), fresh)).rejects.toThrow(/SMS code first/);
-    await as('mob1', () => q('select set_user_phone($1, $2)', [ids.mob1, '+917000012345']));
+    await as('mob1', () => q('select set_user_phone($1, $2)', [ids.mob1, '7000054321']), fresh);
+    expect((await q('select phone from user_phones where id = $1', [ids.mob1])).rows[0].phone).toBe('+917000054321');
     // Deleting the account removes the number with it.
     await as('owner', () => q('select admin_delete_user($1)', [ids.mob2]));
     expect((await q('select * from user_phones where id = $1', [ids.mob2])).rows).toHaveLength(0);
@@ -548,10 +550,10 @@ describe('businesses and the subscription', () => {
   const info = async (who: string) => (await as(who, () => q('select my_business_info() i'))).rows[0].i as Record<string, unknown>;
   const DAY = 86400000;
 
-  it('a new business needs a mobile number, gets a 15-day trial, and each number gets one trial', async () => {
-    await expect(signup('nophone', 'np@other.com', true, undefined, { own: true })).rejects.toThrow(/mobile number to start the free trial/);
+  it('a new business needs a valid Indian mobile number and trials are limited by email', async () => {
+    await expect(signup('nophone', 'np@other.com', true, undefined, { own: true })).rejects.toThrow(/valid 10-digit Indian mobile/);
     await signup('rival', 'rival@other.com', true, '9811111111', { own: true });
-    await expect(signup('rival2', 'rival2@other.com', true, '+91 98111 11111', { own: true })).rejects.toThrow(/already used/);
+    await signup('rival2', 'rival2@other.com', true, '+91 98111 11111', { own: true });
     const b = (await q('select * from businesses where id = $1', [await biz('rival')])).rows[0];
     expect(b.owner_id).toBe(ids.rival);
     expect(b.paid_until).toBeNull();
@@ -559,6 +561,7 @@ describe('businesses and the subscription', () => {
     expect(left).toBeGreaterThan(14.99);
     expect(left).toBeLessThanOrEqual(15);
     expect(await info('rival')).toMatchObject({ active: true, isOwner: true, plan: null });
+    expect(await info('rival2')).toMatchObject({ active: true, trialRefused: false });
     expect((await q('select role from profiles where id = $1', [ids.rival])).rows[0].role).toBe('admin');
   });
 
@@ -750,10 +753,10 @@ describe('businesses and the subscription', () => {
     expect(await info('cycler2')).toMatchObject({ active: false, trialRefused: true });
     await expect(as('cycler2', () => q('select restore_records($1::jsonb)', [JSON.stringify([{ id: randomUUID(), entity: 'leads', data: { name: 'Back', phone: '9000008002' } }])]))).rejects.toThrow();
     await expect(as('cycler2', () => insert('leads', { name: 'Free', phone: '9000008003' }))).rejects.toThrow(/subscription has ended/);
-    // Another email with that mobile number, or that email with another number: no trial either.
+    // A different email may use the same unverified contact number for a trial.
     await as('cycler2', () => q('select delete_my_account()'));
     await signup('cycler3', 'new-address@one.com', true, '9811122233', { own: true });
-    expect(await info('cycler3')).toMatchObject({ active: false, trialRefused: true });
+    expect(await info('cycler3')).toMatchObject({ active: true, trialRefused: false });
     await signup('cycler4', 'CYCLE@one.com', true, '9811122244', { own: true });
     expect(await info('cycler4')).toMatchObject({ active: false, trialRefused: true });
     // A new person (new email and number) still gets theirs; and buying a plan works for the refused ones.
@@ -776,7 +779,7 @@ describe('businesses and the subscription', () => {
     try {
       await signup('smsA', 'sms-a@one.com', true, '9811133344', { own: true, verifiedPhone: false });
       expect(await info('smsA')).toMatchObject({ active: false }); // number typed, not confirmed
-      await expect(as('smsA', () => insert('leads', { name: 'Not yet', phone: '9000009001' }))).rejects.toThrow(/Please sign in again/);
+      await expect(as('smsA', () => insert('leads', { name: 'Not yet', phone: '9000009001' }))).rejects.toThrow(/subscription has ended/);
       await q(`update auth.users set phone = '919811133344', phone_confirmed_at = now() where id = $1`, [ids.smsA]);
       expect(await info('smsA')).toMatchObject({ active: true, trialRefused: false });
       await as('smsA', () => insert('leads', { name: 'Now', phone: '9000009002' }));

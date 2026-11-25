@@ -18,8 +18,9 @@ npm run dev          # open the http://localhost:5173 link it prints
 ```
 
 The app requires an internet connection and a shared Supabase cloud project. Copy `.env.example` to `.env` and set
-`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, and `VITE_PHONE_OTP=1` after configuring SMS verification. Without the
-cloud settings, the app will explain that online setup is required rather than silently creating device-only data.
+`VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`. `VITE_PHONE_OTP=1` is reserved for a future release after SMS
+verification is configured. Without the cloud settings, the app explains that online setup is required rather than
+silently creating device-only data.
 
 ### Shared cloud data
 
@@ -58,13 +59,14 @@ and the owner of the business should own the accounts.
    with a 15-day free trial, and its founder as admin. Staff join with the company code and wait for approval.
 3. Left menu → **SQL Editor** → **New query** → paste the whole file → **Run**. It should say "Success. No rows returned."
    It is safe to run again later, for example after an update.
-4. **Authentication → Sign In / Providers → Email**: keep **Confirm email ON**.
+4. **Authentication → Sign In / Providers → Email**: turn **Confirm email OFF**. Account creation does not require
+   email or SMS verification; the app validates email syntax and Indian mobile-number format.
 5. **Authentication → URL Configuration**:
    - **Site URL** = your Netlify address from Step C, e.g. `https://suryasetu.netlify.app` (you can do this after Step C)
-   - **Redirect URLs** → add `https://suryasetu.netlify.app/**`. Confirm-email and reset-password links need this.
+   - **Redirect URLs** → add `https://suryasetu.netlify.app/**`. Password-reset links need this.
 6. **Project Settings → API**: copy the **Project URL** and the **anon public** key.
-7. **Emails: set up an email sender. This is needed for real use.** Supabase's built-in sender only sends a few emails per
-   hour, so sign-up and reset emails stop arriving once several staff sign up. Create a free account at
+7. **Emails: set up an email sender for password recovery.** Supabase's built-in sender only sends a few emails per
+   hour and is restricted to project team addresses. Create a free account at
    [Brevo](https://www.brevo.com) or [Resend](https://resend.com). Then in Supabase → **Authentication → Emails → SMTP Settings**,
    enable custom SMTP with their host, port, user and password. You can test with the built-in sender first.
 
@@ -94,7 +96,7 @@ git branch -M main && git push -u origin main
 
 ### Step D — First login
 
-1. Open the site → **Create account → Start my business** → open the confirmation email.
+1. Open the site → **Create account → Start my business**. Sign in immediately; no email or SMS confirmation is required.
    That account is the admin of the new business (15-day free trial; plans and payments: `GO-LIVE-STEPS.md`, step 5b).
 2. Staff open the invite link from **Settings → Users & access** (or **Create account → Join my company** with the company code) → they see "Waiting for approval".
 3. Admin → **Settings → Users & roles** → Edit → choose their role (Sales, Technician, Accounts, Manager).
@@ -105,11 +107,13 @@ Every `git push` to `main` redeploys the site automatically.
 
 ---
 
-### Step D2 — Mobile verification and password reset by SMS
+### Step D2 — Optional future SMS verification and phone password reset
 
-For live cloud use, set up SMS verification before opening sign-up. Every cloud account must confirm its email by link
-and its mobile number by SMS code. Password reset is less restrictive: each person can use **either** their email link
-or their SMS code; they do not need both to reset a password.
+This release does not send SMS, verify mobile ownership, or reset passwords by phone. Keep `VITE_PHONE_OTP` unset and
+leave the Supabase Phone provider off. The sign-up form still requires a valid 10-digit Indian mobile number.
+Password recovery is by email; configure SMTP in Step A.7 and test it before relying on recovery links.
+
+When SMS verification is implemented in a future release, complete these steps first:
 
 1. **India: DLT registration first.** TRAI rules require every business that sends SMS in India to register on a DLT platform
    (Jio, Vodafone Idea, Airtel, BSNL…): the business itself, a 6-letter sender ID (header) and the OTP message template,
@@ -120,9 +124,8 @@ or their SMS code; they do not need both to reset a password.
    message template (Supabase puts the code where the template has `{{ .Code }}`).
 4. Netlify → **Site configuration → Environment variables**: add `VITE_PHONE_OTP` = `1`, then **Deploys → Trigger deploy**.
 
-Test a full sign-up, email confirmation, mobile confirmation and both password-reset options before launch. The app blocks
-cloud sign-up until SMS verification is configured, and blocks access for accounts whose email or mobile is unverified.
-Each SMS costs money with your provider; Supabase also limits how often codes can be requested.
+Then set `VITE_PHONE_OTP=1`, deploy, and test the optional mobile-confirmation and SMS-reset flows. Each SMS costs money
+with the provider; Supabase also limits how often codes can be requested.
 
 Device mode cannot send email or SMS (there is no server, and provider credentials must not be put in the browser).
 There the admin's saved recovery code is the recovery route and staff must contact their admin.

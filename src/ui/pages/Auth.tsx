@@ -139,7 +139,7 @@ export function AuthPage({ backend, needsSetup, initialMode = 'signin', onDone, 
   const resetBy = (
     <div className="seg reset-by" role="group" aria-label="Reset using">
       <button type="button" className={resetTab === 'email' ? 'on' : ''} aria-pressed={resetTab === 'email'} onClick={() => chooseBy('email')}>By email</button>
-      {sms && <button type="button" className={resetTab === 'mobile' ? 'on' : ''} aria-pressed={resetTab === 'mobile'} onClick={() => chooseBy('mobile')}>By mobile number</button>}
+      {!device && <button type="button" className={resetTab === 'mobile' ? 'on' : ''} aria-pressed={resetTab === 'mobile'} disabled={!sms} title={sms ? undefined : 'Phone recovery will be available after SMS verification is added'} onClick={() => chooseBy('mobile')}>By phone number{sms ? '' : ' (coming soon)'}</button>}
     </div>
   );
 
@@ -196,8 +196,8 @@ export function AuthPage({ backend, needsSetup, initialMode = 'signin', onDone, 
         else {
           go('signin');
           setInfo(joining
-            ? 'Account created. Open the confirmation link we emailed you (check spam too), then sign in. Your admin then gives you access.'
-            : `Your business is set up with a ${TRIAL_DAYS}-day free trial. Open the confirmation link we emailed you (check spam too), then sign in.`);
+            ? 'Account created. Sign in with your email and password. Your admin then gives you access.'
+            : `Your business is set up with a ${TRIAL_DAYS}-day free trial. Sign in with your email and password.`);
         }
       } else if (mode === 'forgot') {
         await backend.requestPasswordReset(email);
@@ -275,27 +275,22 @@ export function AuthPage({ backend, needsSetup, initialMode = 'signin', onDone, 
           {' '}Already have a company account? Choose “Join my company”.
         </p>
       )}
-      {mode === 'signup' && cloud && !sms && (
-        <div className="banner warn" role="status">
-          Account creation is unavailable until the administrator configures an SMS provider and enables mobile verification. Email and mobile must both be verified before an account can be used.
-        </div>
-      )}
       {mode === 'signup' && cloud && joining && (
-        <p className="muted small">Ask your admin for the <strong>company code</strong> (they find it in Settings → Users &amp; access). After you confirm your email, the admin approves you and gives you a role.</p>
+        <p className="muted small">Ask your admin for the <strong>company code</strong> (they find it in Settings → Users &amp; access). The admin approves your account and gives you a role.</p>
       )}
       {mode === 'signup' && (
         <p className="muted small">
           {cloud ? null : ownBusiness
             ? <>This starts a <strong>separate, empty business</strong> on this device with you as its admin. It does not see any other business’s customers, invoices or users. To join an existing business instead, ask its admin to add you in Settings → Users & access.</>
-            : 'After you confirm your email, the admin gives you a role in Settings → Users & access.'}
-          {cloud ? '' : ' '}{backend.mode === 'cloud'
-            ? <>We email you a link to <strong>confirm your email</strong>{sms ? <>, and text a code to <strong>confirm your mobile number</strong> when you first sign in</> : null}.</>
-            : <span className="muted">On this device nothing can be emailed or texted, so the email and mobile number are not verified here; in the online (cloud) version both are confirmed.</span>}
+            : 'The admin gives you a role in Settings → Users & access.'}
+          {backend.mode === 'cloud'
+            ? <> Use an email you can access for password recovery. Email and mobile are checked for valid format, but are not verified during sign-up. Phone-based password recovery will be added with SMS verification in a future update.</>
+            : <span className="muted">On this device nothing can be emailed or texted, so the email and mobile number are not verified.</span>}
         </p>
       )}
       {mode === 'setup' && <p className="muted small">First-time setup. This account will manage users and settings.{backend.mode === 'local' ? ' Data is stored on this device.' : ''}</p>}
       {(mode === 'otp' || mode === 'forgot') && !device && resetBy}
-      {mode === 'forgot' && !device && !sms && <div className="banner warn" role="status">SMS password reset is not configured. You can still reset by email.</div>}
+      {mode === 'forgot' && !device && !sms && <div className="banner warn" role="status">Phone password recovery is planned for a future update and will require SMS verification. For now, reset using the email on your account.</div>}
       {mode === 'otp' && <p className="muted small">Enter the mobile number on your account. We send a one-time code by SMS; with it you choose a new password.</p>}
       {mode === 'forgot' && !device && <p className="muted small">Enter the email on your account. We email you a link to choose a new password.</p>}
       {mode === 'forgot' && device && (
@@ -332,7 +327,7 @@ export function AuthPage({ backend, needsSetup, initialMode = 'signin', onDone, 
               : <div className="field"><label htmlFor="a-email">Email</label><input id="a-email" className="input" type="email" autoComplete={mode === 'signin' ? 'username' : 'email'} inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} /></div>}
           {(mode === 'setup' || mode === 'signup') && (
             <MobileField id="a-phone" value={phone} onChange={setPhone}
-              help={sms ? 'Required. Used to reset your password by SMS code.' : 'Required. Used to identify your account and contact you.'} />
+              help={sms ? 'Required. Used for SMS recovery after you confirm it.' : 'Required. Indian mobile number for contact; it is not verified.'} />
           )}
           {mode === 'recover' && <div className="field"><label htmlFor="a-code">Recovery code</label><input id="a-code" className="input" autoComplete="off" autoCapitalize="characters" value={code} onChange={(e) => setCode(e.target.value)} /></div>}
           {mode !== 'forgot' && <div className="field"><label htmlFor="a-pass">{mode === 'recover' ? 'New password' : 'Password'}</label><input id="a-pass" className="input" type="password" autoComplete={mode === 'signin' ? 'current-password' : 'new-password'} value={password} onChange={(e) => setPassword(e.target.value)} /></div>}
@@ -341,7 +336,7 @@ export function AuthPage({ backend, needsSetup, initialMode = 'signin', onDone, 
             <label className="check small"><input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} /> Show this account on this device next time (the password is never saved)</label>
           )}
         </>}
-        {!(mode === 'forgot' && device) && <button className="btn primary" type="submit" disabled={busy || (mode === 'signup' && cloud && !sms)}>{busy ? 'Please wait…' : buttons[mode]}</button>}
+        {!(mode === 'forgot' && device) && <button className="btn primary" type="submit" disabled={busy}>{busy ? 'Please wait…' : buttons[mode]}</button>}
         {mode === 'otp' && codeSent && (
           <button type="button" className="btn ghost sm" style={{ marginTop: 8 }} disabled={busy || resend.left > 0} onClick={() => void sendCode()}>
             {resend.left > 0 ? `Send a new code in ${resend.left}s` : 'Send a new code'}
@@ -369,10 +364,7 @@ export function AuthPage({ backend, needsSetup, initialMode = 'signin', onDone, 
   );
 }
 
-/**
- * Adds or changes the signed-in user's mobile number. With SMS codes on, the number is confirmed
- * with a code first; in device mode (or without an SMS provider) it is simply saved.
- */
+/** Adds or changes the signed-in user's contact number. SMS confirmation remains optional. */
 export function MobileForm({ backend, user, onDone, submitLabel, proof }: { backend: Backend; user: AppUser; onDone: (phone: string) => void; submitLabel?: string; proof?: { password?: string } }) {
   const sms = backend.mode === 'cloud' && backend.phoneOtp;
   const [phone, setPhone] = useState(user.phone ? user.phone.slice(3) : '');
@@ -382,10 +374,6 @@ export function MobileForm({ backend, user, onDone, submitLabel, proof }: { back
   const [info, setInfo] = useState('');
   const [busy, setBusy] = useState(false);
   const resend = useCountdown();
-
-  if (backend.mode === 'cloud' && !sms) {
-    return <div className="banner warn" role="status">Mobile verification is not configured. Ask the administrator to configure an SMS provider before adding or changing a mobile number.</div>;
-  }
 
   const send = async () => {
     const mobile = toMobile(phone);
@@ -424,18 +412,18 @@ export function MobileForm({ backend, user, onDone, submitLabel, proof }: { back
   );
 }
 
-/** After sign-in: an account without a (confirmed) mobile number must add one before going on. */
+/** Optional future SMS-verification step after sign-in. */
 export function MobilePage({ backend, user, onDone, onSignOut }: { backend: Backend; user: AppUser; onDone: () => void; onSignOut: () => void }) {
   const sms = backend.mode === 'cloud' && backend.phoneOtp;
   return (
     <Shell>
       <h2 className="center">{user.phone ? 'Confirm your mobile number' : 'Add your mobile number'}</h2>
       <p className="muted small">
-        Hi {user.name}, a mobile number is now required for every account{sms ? ' — it lets you reset your password with an SMS code.' : '.'}
+        Hi {user.name}, confirm your mobile number to enable SMS account recovery.
       </p>
       {sms || backend.mode === 'local'
         ? <MobileForm backend={backend} user={user} onDone={() => onDone()} submitLabel="Save and continue" />
-        : <div className="banner warn" role="status">Your mobile number cannot be verified yet. Ask the administrator to configure an SMS provider; access will remain blocked until verification is complete.</div>}
+        : <div className="banner warn" role="status">Mobile verification is not enabled. You can continue without verifying your number.</div>}
       <div className="center small" style={{ marginTop: 10 }}><button className="btn ghost sm" onClick={onSignOut}>Sign out</button></div>
     </Shell>
   );

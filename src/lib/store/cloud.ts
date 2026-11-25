@@ -2,7 +2,7 @@ import { isNativeApp } from '../nativeSave';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import type { Rec } from '../schema';
 import { uid } from '../format';
-import { toMobile } from '../validate';
+import { isValidEmail, toMobile } from '../validate';
 import { AppError, ConflictError, MIN_PASSWORD, type AppUser, type Backend, type DataMap, type FileRef, type MobileStatus, type Numbering, type RemoteChange, type Role, type ReplaceOptions, type SignUpOptions } from './types';
 import type { BusinessInfo, PaymentRow, Plan } from '../subscription';
 
@@ -24,7 +24,7 @@ function friendly(e: { message?: string } | null, fallback: string): AppError {
   const m = e?.message || '';
   if (m.startsWith('ERP: ')) return new AppError(m.slice(5));
   if (/Invalid login credentials/i.test(m)) return new AppError('Wrong email or password.');
-  if (/Email not confirmed/i.test(m)) return new AppError('Please confirm your email first — check your inbox (and spam folder).');
+  if (/Email not confirmed/i.test(m)) return new AppError('Email confirmation is still enabled in Supabase. Ask the administrator to turn it off.');
   if (/already registered/i.test(m)) return new AppError('This email already has an account. Please sign in.');
   // The sign-up trigger refuses a mobile number that another account already has; Supabase hides its message.
   if (/Database error saving new user/i.test(m)) return new AppError('Could not create the account. The mobile number may already be used by another account.');
@@ -148,10 +148,6 @@ export class CloudBackend implements Backend {
     const user = data.session?.user;
     const id = user?.id;
     if (!id) return null;
-    if (!user.email_confirmed_at) {
-      await this.signOut();
-      return null;
-    }
     const p = await this.profile(id);
     if (!p || !p.active) {
       await this.sb.auth.signOut();
@@ -166,17 +162,13 @@ export class CloudBackend implements Backend {
 
   async setupAdmin(name: string, email: string, password: string, phone: string) {
     const u = await this.signUp(name, email, password, phone);
-    if (!u) throw new AppError('Check your inbox to confirm your email, then sign in.');
+    if (!u) throw new AppError('Account creation did not start a session. Check the Supabase email-confirmation setting.');
     return { user: u };
   }
 
   async signIn(email: string, password: string): Promise<AppUser> {
-    const { data, error } = await this.sb.auth.signInWithPassword({ email: email.trim(), password });
+    const { data, error } = await this.sb.auth.signInWithPassword({ email: email.trim().toLowerCase(), password });
     if (error) throw friendly(error, 'Sign in failed');
-    if (!data.user.email_confirmed_at) {
-      await this.signOut();
-      throw new AppError('Please confirm your email before signing in. Check your inbox and spam folder.');
-    }
     const p = await this.profile(data.user.id);
     if (!p) {
       await this.sb.auth.signOut();
@@ -191,7 +183,8 @@ export class CloudBackend implements Backend {
 
   async signUp(name: string, email: string, password: string, phone: string, opts: SignUpOptions = {}): Promise<AppUser | null> {
     if (password.length < MIN_PASSWORD) throw new AppError(`Password must be at least ${MIN_PASSWORD} characters.`);
-    if (!this.phoneOtp) throw new AppError('Mobile verification is not configured. Ask the administrator to set up SMS verification before creating an account.');
+    const address = email.trim().toLowerCase();
+    if (!isValidEmail(address)) throw new AppError('Enter a valid email address.');
     const mobile = toMobile(phone);
     if (!mobile) throw new AppError('Enter a valid 10-digit Indian mobile number.');
     const join = (opts.joinCode || '').replace(/\s+/g, '').toUpperCase();
@@ -206,11 +199,11 @@ export class CloudBackend implements Backend {
     // puts the person into the business of the company code (see handle_new_user).
     const meta = { name, phone: mobile, ...(join ? { join_code: join } : { business_name: (opts.businessName || '').trim().slice(0, 120) }) };
     const { data, error } = await this.sb.auth.signUp({
-      email: email.trim(), password, options: { data: meta, emailRedirectTo: appUrl() },
+      email: address, password, options: { data: meta, emailRedirectTo: appUrl() },
     });
     if (error) {
       if (join && /Database error saving new user/i.test(error.message || '')) {
-        throw new AppError('Could not create the account. The mobile number may already be used by another account, or the company code was just changed — check both.');
+        throw new AppError('Could not create the account. Check that the company code is current and the required account details are valid.');
       }
       throw friendly(error, 'Sign up failed');
     }
@@ -218,11 +211,11 @@ export class CloudBackend implements Backend {
     if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
       throw new AppError('This email already has an account. Please sign in, or use “Forgot password”.');
     }
-    if (!data.session || !data.user || !data.user.email_confirmed_at) {
-      if (data.session) await this.signOut();
-      return null;
-    }
-    return this.profile(data.user.id);
+    if (!data.user) throw new AppError('Could not create the account. Please try again.');
+    if (!data.session) throw new AppError('Email confirmation is still enabled in Supabase. The administrator must turn it off before accounts can be created.');
+    const profile = await this.profile(data.user.id);
+    if (!profile) throw new AppError('The account was created, but its profile could not be loaded. Contact the administrator.');
+    return profile;
   }
 
   async signOut(): Promise<void> {
@@ -276,7 +269,9 @@ export class CloudBackend implements Backend {
   }
 
   async requestPasswordReset(email: string): Promise<void> {
-    const { error } = await this.sb.auth.resetPasswordForEmail(email.trim(), { redirectTo: appUrl('?reset=1') });
+    const address = email.trim().toLowerCase();
+    if (!isValidEmail(address)) throw new AppError('Enter a valid email address.');
+    const { error } = await this.sb.auth.resetPasswordForEmail(address, { redirectTo: appUrl('?reset=1') });
     if (error) throw friendly(error, 'Could not send the reset email');
   }
 
@@ -335,7 +330,6 @@ export class CloudBackend implements Backend {
   }
 
   async setMyPhone(phone: string): Promise<void> {
-    if (!this.phoneOtp) throw new AppError('Mobile verification is not configured. Ask the administrator to set up SMS verification before changing your number.');
     const { data } = await this.sb.auth.getUser();
     if (!data.user) throw new AppError('Please sign in again.');
     const { error } = await this.sb.rpc('set_user_phone', { p_id: data.user.id, p_phone: phone });

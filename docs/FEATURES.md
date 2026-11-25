@@ -553,12 +553,11 @@ The database enforces the same table in cloud mode (`src/lib/rbac.ts` = `public.
 
 The website requires an internet connection and a configured Supabase project; it does not create device-only accounts or
 save business records locally. All authorized staff share the same database from any internet-connected device. Configure
-Supabase email confirmation and SMS verification before accepting sign-ups. A visible offline notice blocks app use when
-the browser loses its network connection.
+Turn off Supabase email confirmation for sign-ups and leave SMS verification disabled. A visible offline notice blocks
+app use when the browser loses its network connection.
 
-Cloud accounts require a confirmed email and a confirmed mobile number before business data is accessible. For a forgotten
-password, choose either the email reset link or the SMS code. The password reset methods are alternatives, not cumulative
-requirements.
+Cloud sign-up validates email syntax and a 10-digit Indian mobile number but does not verify ownership of either. Email
+password reset is available; phone reset is shown as coming soon and will require SMS verification in a future release.
 
 ## Import, export and backup
 
@@ -589,7 +588,7 @@ requirements.
   - row-level security on every table, roles enforced in the database;
   - private file storage;
   - security headers (CSP, HSTS, no framing);
-  - email confirmation;
+  - email and Indian mobile-number format validation; ownership is not verified in this release;
   - each business completely separate from every other, checked by the database;
   - the subscription checked by the database on every change (a modified app or "mod APK" cannot unlock anything);
   - payments verified on the server (Razorpay signature with a secret key, payment confirmed with Razorpay, each payment counted once).

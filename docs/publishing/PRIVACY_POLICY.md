@@ -94,15 +94,15 @@ The data is used only to run the Business’s work in the App:
 - To track PM Surya Ghar subsidy and solar loan applications for customers.
 - To manage stock, vendors and purchase orders.
 - To manage staff accounts, roles, attendance and salaries.
-- To sign users in, keep accounts secure and send account emails (email confirmation and password reset) in cloud mode.
-- In cloud mode with SMS codes switched on: to send one-time codes by SMS that confirm a user’s mobile number and reset a forgotten password. The number and the code are passed to the SMS provider the Business chose in Supabase ([SMS provider name]) only to deliver that message.
+- To sign users in, keep accounts secure and send password-reset emails in cloud mode. Email addresses are checked for valid format but are not verified during sign-up.
+- Mobile numbers are collected as contact details and checked for Indian format; this release does not verify them or send SMS messages.
 - To meet legal duties, such as keeping tax records.
 
 **Legal basis.** Under the DPDP Act, personal data may be processed with consent, or for certain “legitimate uses”, such as data a person gives voluntarily for a specific purpose, employment-related purposes, and compliance with law. The Business must decide which applies to each kind of data and give a notice where the Act requires it. For example, a person who sends the enquiry form gives their details so the Business can call them back.
 
 ## 6. Who can see the data
 
-- **Staff of the Business**, according to their role. In cloud mode, the database itself enforces these rules (row-level security), not just the screens. New sign-ups have no access until an admin approves them.
+- **Staff of the Business**, according to their role. In cloud mode, the database itself enforces these rules (row-level security), not just the screens. Colleagues joining an existing business have no access until an admin approves them.
 - **Service providers** that host the App for the Business (in cloud mode): Supabase (database, sign-in and file storage), the web host (for example Netlify, which serves the program files), and, if the Business sets one up, an email-sending service (for example Brevo or Resend) for confirmation and password-reset emails. They process data on the Business’s behalf.
 - **Razorpay**, only when an admin pays for a subscription: the details listed under “Subscription and payments”.
 - **Other apps you choose to open.** Tapping a WhatsApp button opens WhatsApp (wa.me) with the phone number and any pre-filled text. Tapping a phone number opens your dialler. Tapping an email opens your email app. “Open in Google Maps” sends the saved site coordinates to Google Maps. Scanning an invoice’s UPI QR code opens the payer’s own UPI app. These happen only when you tap them, and those services’ own privacy policies apply.

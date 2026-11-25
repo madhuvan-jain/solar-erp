@@ -7,7 +7,8 @@ your own accounts, git, installing software). Everything that could be done with
 **How the business works now (version 1.2.0).** SuryaSetu is a service that many solar companies use, each in its
 own private space ("business"):
 - Anyone who signs up without a company code starts a business: **15 days free**, every feature, the whole team.
-  One free trial per email address and per mobile number, also after deleting everything and signing up again.
+  One free trial per email address, also after deleting everything and signing up again. Mobile numbers are validated
+  for Indian format but are not verified or used to enforce trial uniqueness in this release.
 - After that, the business's admin buys a plan on the website: **1 month ₹1,000 · 3 months ₹2,500 · 6 months
   ₹4,500 · 12 months ₹7,500** (GST included), paid through **Razorpay**.
 - If no plan is bought, the business becomes **read-only**: everyone can still see, print and export everything,
@@ -65,7 +66,7 @@ activation, Google Play's review (and, with a personal Play account, its 14-day 
 | **GST registration** for your own business | — | Prices include 18% GST. Above ₹20 lakh a year of sales (and usually from the start for online services to businesses), you must register, file returns and issue GST invoices. Ask a CA |
 | Google Play developer account | US$25 once | Personal or organisation (organisation needs a D-U-N-S number) |
 | Two Android phones for testing (one old, one new) | — | |
-| Optional: SMS codes (MSG91 or Twilio) with DLT registration | per SMS | Recommended: makes "one free trial per mobile number" proof against fake numbers |
+| Future: SMS codes (MSG91 or Twilio) with DLT registration | per SMS | Not used by this release; needed before enabling phone verification or phone password recovery |
 | Optional: Apple App Store | US$99 a year, a Mac with Xcode, an iPhone for testing | Section 11 |
 
 Decide now:
@@ -107,7 +108,7 @@ Decide now:
   node scripts/fill-details.mjs --dry-run    # shows what will change
   node scripts/fill-details.mjs              # changes the files
   ```
-- [ ] If you are **not** using SMS codes, delete the sentence with `[SMS provider name]` in `public/privacy.html` and `docs/publishing/PRIVACY_POLICY.md`.
+- [ ] Privacy policy: this release collects a format-validated contact mobile but does not verify it or send SMS.
 - [ ] Read the five pages in `public/` once more (privacy, terms, pricing, delete account, grievance). Have a lawyer look at them if you can.
 - [ ] Commit and push.
 
@@ -118,20 +119,23 @@ Decide now:
   - Use a strong database password and keep it in a password manager.
   - Turn on **two-factor authentication** for your Supabase login (Account → Security). Do the same for every account in this guide.
 - [ ] **SQL Editor** → paste all of `supabase/schema.sql` → **Run**.
-  - It is safe to run again later. Every update with database changes needs it run again **before** the website (section 10).
+  - This is for a new project. For an existing live project, inspect its schema/data and apply the focused `supabase/migrations/20261126_account_contact_without_verification.sql` migration instead of blindly rerunning the full schema.
+  - The full schema can be rerun for later updates only after following the database update procedure in section 10.
 - [ ] **Authentication → Sign In / Providers → Email:**
   - email sign-up on;
-  - **Confirm email on** (important: no business starts without a real, confirmed email);
+  - **Confirm email off** (the app does not require verification before account creation or use);
   - minimum password length 8.
 - [ ] **Authentication → URL Configuration:**
   - Site URL: your website address;
   - Redirect URLs: `https://app.yourcompany.in/**`.
-- [ ] **Authentication → Emails → SMTP Settings:** turn on custom SMTP with your email provider (host, port, user, password, sender `no-reply@yourcompany.in`). Without it, sign-up emails do not reach customers or staff.
-- [ ] Required before launch: SMS verification, so every account confirms its real mobile number and password reset can use SMS as an alternative to email:
+- [ ] **Authentication → Emails → SMTP Settings:** turn on custom SMTP with your email provider (host, port, user, password, sender `no-reply@yourcompany.in`). This is for password-reset emails; sign-up does not send a confirmation email.
+- [ ] **Authentication → Auth Hooks:** disable Send Email and Send SMS hooks unless they point to implemented message-sending endpoints. A website homepage is not a valid hook endpoint and can stop password-reset email delivery.
+- [ ] SMS verification and phone password reset are **not enabled in this release**. Keep the Supabase Phone provider off and leave `VITE_PHONE_OTP` unset. Do not collect SMS-provider secrets in Netlify.
+  For a future release only:
   1. Authentication → Providers → Phone, with MSG91 or Twilio (DLT template registered in India).
-  2. Set `VITE_PHONE_OTP=1` in step 5.
+  2. Set `VITE_PHONE_OTP=1` in step 5 after the SMS feature is released.
   3. Once a test sign-up receives its SMS code, switch the trial rule on in SQL Editor: `update public.app_config set trial_needs_sms = true;`. From then on a new business's free trial starts only when its owner's mobile number is confirmed by SMS, and each number gets one trial.
-  4. Before launch, test both email confirmation and mobile confirmation, then test password reset independently by email and by SMS. Cloud sign-up/access stays blocked until both identities are confirmed.
+  4. Test mobile confirmation and SMS password recovery before enabling the future feature.
 - [ ] **Project Settings → API:** copy the **Project URL** and the **anon public** key.
   - **Never** use or share the `service_role` key: it bypasses all security. The payment server gets it from Supabase by itself.
 - [ ] **Project Settings → General:** copy the **Project ID** (for example `abcdefghijklmnop`). Step 5b needs it.
@@ -146,7 +150,7 @@ Decide now:
   - `VITE_SUPABASE_URL` = Project URL from step 4
   - `VITE_SUPABASE_ANON_KEY` = anon key from step 4
   - `VITE_PUBLIC_URL` = `https://app.yourcompany.in`
-  - `VITE_PHONE_OTP` = `1` (required after SMS provider and DLT setup)
+  - Do not set `VITE_PHONE_OTP` in this release. It is reserved for a future SMS-verification update.
   - Nothing else. **Razorpay keys never go here**: anything starting with `VITE_` ends up in the website for everyone to read.
 - [ ] **Deploy.** The first deploy takes 2–3 minutes.
 - [ ] **Domain management → Add a domain** → `app.yourcompany.in`.
@@ -203,14 +207,14 @@ The three functions in `supabase/functions/` are the only place that can extend 
 
 Do these in this order, on the live address:
 
-- [ ] Open the website → **Create account → Start my business**. Name, business name, email, mobile, password → confirm the email → sign in. You are the admin of a new business with a 15-day trial. (Every customer starts exactly like this.)
+- [ ] Open the website → **Create account → Start my business**. Enter your name, business name, a valid email, a 10-digit Indian mobile number and password; sign in without verification. You are the admin of a new business with a 15-day trial.
 - [ ] Settings:
   - **General:** company name, GSTIN (fills the state), bank. Below it, the **Website enquiry form** link for that business.
   - **Documents & print:** logo, signature, UPI ID.
   - **WhatsApp:** business number and messages (Hindi if wanted).
   - **Sales:** quotation validity and the savings estimate.
   - **Subscription:** the trial, the four plans and their prices.
-- [ ] Settings → **Users & access**: the **company code** and **invite link**. A colleague uses **Create account → Join my company** with the code (or opens the invite link), confirms the email, and you approve them and set their role.
+- [ ] Settings → **Users & access**: the **company code** and **invite link**. A colleague uses **Create account → Join my company** with the code (or opens the invite link), then you approve them and set their role.
 - [ ] Create the **store reviewer demo business** with the demo email from step 3 (Start my business), load demo data in it, and give it a long free period so reviewers never meet a read-only app. In Supabase → SQL Editor:
   ```sql
   select public.vendor_extend((select business_id from profiles where lower(email) = lower('<demo email>')), 3650);
@@ -383,7 +387,7 @@ The website already installs on iPhones (Safari → Share → Add to Home Screen
 - [ ] On the iPhone, check what 7c lists for Android, plus:
   - Site photo asks for the camera and then for location, with the texts from `ios/App/App/Info.plist`;
   - Export / Backup opens the iPhone's share sheet (Save to Files, WhatsApp, Mail);
-  - email confirmation and password-reset links open the website (`VITE_PUBLIC_URL`);
+  - password-reset links open the website (`VITE_PUBLIC_URL`);
   - the subscription shows the status only, with no prices or Pay buttons (11e).
 
 ### 11c. App Store Connect
@@ -474,12 +478,12 @@ The rule behind everything: **whatever decides money or access runs on your serv
 | **Use one payment twice**, or send the webhook twice | — | Each order and each payment id counts once (unique in the database, row locked while applying); repeats return "already applied" | — |
 | **Fake a webhook** call | — | The webhook acts only on requests signed with your webhook secret | Use a long random webhook secret |
 | **Call the billing functions directly** or edit the `businesses` table to extend the trial | — | Only the payment server (service role) may call them; the app's login can only *read* its own business (tested). The payment server's two app-facing functions refuse anyone Supabase Auth does not confirm as signed in | Never share the `service_role` key |
-| **Endless free trials** (sign up again every 15 days, or delete everything, sign up again and restore the backup) | Free use for ever | The database remembers every email and mobile number that had a free trial (as one-way hashes), **also after the account and business are deleted**: the same email or number starts with no trial, and a business without an active trial or plan cannot restore a backup either (tested) | A new email plus a **made-up** number would still get a trial: turn on SMS codes and `trial_needs_sms` (step 4), so each trial needs a real SIM |
+| **Endless free trials** (sign up again every 15 days, or delete everything, sign up again and restore the backup) | Free use for ever | The database remembers every email that had a free trial (as a one-way hash), **also after the account and business are deleted**: the same email starts with no trial, and a business without an active trial or plan cannot restore a backup either (tested) | Phone numbers are not verified in this release, so they are not trusted as a trial identifier. A future SMS release can add verified-number limits |
 | **Account sharing** ("one login for everyone", as people do with Netflix) | — | Not worth it: one plan covers **every user** of a business, so each staff member simply gets their own login, with their own role | If you ever charge per user, add a user limit in the database at that time |
 | **See another company's data** | — | Every record, person, file, counter and enquiry belongs to one business, and the database shows each person only their own business (tested: reading, changing, deleting, planting records, files, stock, numbering, people, phone numbers). A file belongs to the business of whoever uploaded it, so a file path copied into another business's record opens nothing (tested). The company code is shown only to the admin | — |
 | **A staff member leaves** or loses a phone | They could still sign in | The admin disables or deletes the user (Settings → Users & access); from that moment the database refuses that login everything, even on a phone that is still signed in | Ask staff to use a screen lock |
 | **Leaked keys** | Depends on the key | The anon key is public by design. The `service_role` key and the Razorpay secrets live only in Supabase's secret store | If one leaks: Supabase → Project Settings → API → roll the key; Razorpay → regenerate keys, then run `deploy-payments.sh` again |
-| **Guess passwords, spam sign-ups or enquiries** | — | Supabase Auth's rate limits; email confirmation; enquiry form limits (5 per hour per connection, 1 per mobile per day, hidden bot field) | Keep Supabase's rate limits on (Authentication → Rate Limits). (Supabase's CAPTCHA option would also need a change in the app's sign-in screen; do not switch it on by itself) |
+| **Guess passwords, spam sign-ups or enquiries** | — | Supabase Auth's rate limits; password length rules; enquiry form limits (5 per hour per connection, 1 per mobile per day, hidden bot field) | Keep Supabase's rate limits on (Authentication → Rate Limits). (Supabase's CAPTCHA option would also need a change in the app's sign-in screen; do not switch it on by itself) |
 | **Inject code** (XSS) into a page | — | The Content-Security-Policy lets the page run only its own code (and Razorpay's checkout, only for paying); React escapes all text | Keep `netlify.toml`'s headers |
 | **Lose the database** | Lost data | Supabase Pro daily backups | Weekly backup download; optional Point-in-Time Recovery add-on |
 
@@ -496,7 +500,7 @@ Optional extra hardening (not needed for the subscription to be safe):
 
 - [ ] 2 Project on your computer, tests pass, pushed to a **private** GitHub repository
 - [ ] 3 `go-live/my-details.json` filled, `node scripts/fill-details.mjs` run
-- [ ] 4 Supabase: schema run, email confirmation on, auth URLs, custom SMTP, URL, anon key and project id copied, Pro plan, 2FA
+- [ ] 4 Supabase: schema run, email confirmation off, auth URLs, custom SMTP for recovery, URL, anon key and project id copied, Pro plan, 2FA
 - [ ] 5 Netlify: env vars (no Razorpay keys there), deployed, domain with HTTPS
 - [ ] 5b Razorpay: account activated; payment server deployed with `deploy-payments.sh`; webhook added; test payment, then live keys
 - [ ] 6 Your own business set up; colleague joined with the company code; reviewer demo business with a long free period

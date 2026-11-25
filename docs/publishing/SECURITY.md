@@ -75,7 +75,7 @@ If you move the database away from `*.supabase.co`, or add any outside service, 
 
 - Keep admin accounts secure, and keep the company code among your staff (change it in Settings → Users & access if it spreads). Remove access the day someone leaves (Settings → Users & roles → untick Active).
 - Give each person the lowest role they need.
-- Keep email confirmation on, set up a proper email sender (SMTP), and keep the Supabase dashboard password and database password private. Turn on two-factor sign-in for your Supabase, Netlify and GitHub accounts.
+- Turn off email confirmation for this release, set up a proper email sender (SMTP) for password recovery, and keep the Supabase dashboard password and database password private. Turn on two-factor sign-in for your Supabase, Netlify and GitHub accounts.
 - Store backup files safely. They contain all your data.
 - Collect only the documents you need. Prefer masked Aadhaar copies.
 

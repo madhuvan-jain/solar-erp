@@ -14,7 +14,6 @@ Search for `[` in `docs/publishing/` and `public/*.html` and replace every place
 | `[Registered address]` | Full registered address with PIN code | 2nd Floor, 12 MG Road, Pune, Maharashtra 411001 |
 | `[Grievance Officer name]` | A named person resident in India who answers complaints | Priya Sharma |
 | `[support email]` | A monitored mailbox for support, privacy, deletion and security reports | support@example.in |
-| `[SMS provider name]` | The SMS company that sends one-time codes (only if `VITE_PHONE_OTP=1`); delete that sentence from the privacy policy if SMS codes are off | Twilio |
 | `[phone]` | Support phone with country code | +91 98765 43210 |
 | `[website URL]` | The HTTPS address of the deployed App, no trailing slash | https://app.example.in |
 | `[Effective date]` | Date the documents take effect | 1 December 2026 |
