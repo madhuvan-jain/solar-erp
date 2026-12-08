@@ -1,22 +1,29 @@
-import { StrictMode } from 'react';
+import { StrictMode, useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './ui/App';
 import { CloudSetupRequired } from './ui/pages/Landing';
 import { createBackend } from './lib/store';
 import { applyStoredTheme } from './ui/pages/Settings';
+import { DemoLauncher } from './ui/DemoLauncher';
 import './ui/styles.css';
 import { isNativeApp } from './lib/nativeSave';
 
 applyStoredTheme();
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    {(() => {
-      const backend = createBackend();
-      return backend ? <App backend={backend} landingPage /> : <CloudSetupRequired />;
-    })()}
-  </StrictMode>,
-);
+function AppRoot() {
+  const backend = useMemo(() => createBackend(), []);
+  const [demoMode, setDemoMode] = useState(() => new URLSearchParams(window.location.search).get('demo') === '1');
+  useEffect(() => {
+    const update = () => setDemoMode(new URLSearchParams(window.location.search).get('demo') === '1');
+    window.addEventListener('popstate', update);
+    return () => window.removeEventListener('popstate', update);
+  }, []);
+
+  if (demoMode) return <DemoLauncher />;
+  return backend ? <App backend={backend} landingPage /> : <CloudSetupRequired />;
+}
+
+createRoot(document.getElementById('root')!).render(<StrictMode><AppRoot /></StrictMode>);
 
 // Offline support + "Install app" on Android, iPhone (Share → Add to Home Screen) and Windows (Edge/Chrome).
 // (The Android app carries its files inside it, so it needs no offline cache.)

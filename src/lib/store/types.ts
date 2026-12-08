@@ -132,6 +132,8 @@ export interface Backend {
   createOrder?(plan: string): Promise<{ orderId: string; amount: number; keyId: string; label: string }>;
   /** The payment server checks Razorpay's signature and the payment, then extends the subscription. */
   verifyPayment?(r: { orderId: string; paymentId: string; signature: string }): Promise<{ paidUntil: string }>;
+  /** The payment server checks a Google Play purchase token, consumes it, then extends the subscription. */
+  verifyPlayPurchase?(r: { productId: string; purchaseToken: string }): Promise<{ paidUntil: string; already?: boolean }>;
 }
 
 export interface SignUpOptions { businessName?: string; joinCode?: string }

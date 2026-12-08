@@ -82,7 +82,11 @@ function DetailInner({ entity, rec }: { entity: Entity; rec: Rec }) {
   if (entity.key === 'surveys' && rec.leadId && store.get('leads', rec.leadId) && canWrite(store.user, 'sales') && canWrite(store.user, 'crm') && rec.status !== 'Cancelled') {
     actions.push(<button key="sq" className="btn" disabled={busy} onClick={() => quoteFrom(String(rec.leadId), rec.recommendedKw)}>Create quotation</button>);
   }
-  if (entity.key === 'quotations' && writable && ['Draft', 'Sent'].includes(String(rec.status)) && !rec.invoiceId) {
+  const quotationNeedsCustomer = entity.key === 'quotations' && !store.get('customers', rec.customerId);
+  if (quotationNeedsCustomer && writable && ['Draft', 'Sent'].includes(String(rec.status)) && !rec.invoiceId) {
+    actions.push(<span key="guest-customer" className="badge warn">Select or create a customer before confirming this order or converting it to an invoice.</span>);
+  }
+  if (entity.key === 'quotations' && !quotationNeedsCustomer && writable && ['Draft', 'Sent'].includes(String(rec.status)) && !rec.invoiceId) {
     actions.push(<button key="co" className="btn primary" disabled={busy} onClick={() => run(async () => {
       const ok = await confirm({
         title: `Confirm ${rec.number} as an order?`,
@@ -103,7 +107,7 @@ function DetailInner({ entity, rec }: { entity: Entity; rec: Rec }) {
   const convertedTo = linkedInv && linkedInv.status !== 'Cancelled' ? linkedInv : undefined;
   if (convertedTo && canRead(store.user, 'finance')) {
     actions.push(<Link key="oi" className="btn" to={`/m/invoices/${convertedTo.id}`}>{convertedTo.number ? `Open invoice ${convertedTo.number}` : 'Open draft invoice'}</Link>);
-  } else if (entity.key === 'quotations' && canWrite(store.user, 'finance') && !convertedTo && !['Rejected', 'Expired'].includes(String(rec.status))) {
+  } else if (entity.key === 'quotations' && !quotationNeedsCustomer && canWrite(store.user, 'finance') && !convertedTo && !['Rejected', 'Expired'].includes(String(rec.status))) {
     actions.push(<button key="qi" className="btn" disabled={busy} onClick={() => run(async () => {
       const inv = await store.quotationToInvoice(rec.id);
       toast(inv.number ? `Invoice ${inv.number} created` : 'Draft invoice created — it gets its number when you set it to Sent');

@@ -3,7 +3,7 @@
   publish = "dist"
 
 [build.environment]
-  NODE_VERSION = "20"
+  NODE_VERSION = "22"
 
 # The service worker must always be re-checked so updates reach installed apps.
 [[headers]]

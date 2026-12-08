@@ -171,7 +171,7 @@ function PrintInner({ entity, rec }: { entity: Entity; rec: Rec }) {
                 <div>{[party.phone, party.email].filter(Boolean).map(String).join(' · ')}</div>
                 {!!party.gstin && <div>GSTIN: {str(party.gstin)}</div>}
                 {!!party.consumerNo && <div>Consumer no.: {str(party.consumerNo)}</div>}
-              </> : <div>—</div>}
+              </> : <div>{key === 'quotations' && rec.guestCustomer ? 'Guest customer — details not provided' : '—'}</div>}
             </div>
             <div><DocRefs store={store} k={key} rec={rec} s={s} /></div>
           </section>

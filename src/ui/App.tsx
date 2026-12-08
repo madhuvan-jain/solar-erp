@@ -10,6 +10,7 @@ import { AuthPage, MobilePage, PendingPage, RecoveryCodePage, SetNewPasswordPage
 import { LandingPage } from './pages/Landing';
 import { AlertsPage } from './pages/Alerts';
 import { Home } from './pages/Home';
+import { GuidePage } from './pages/Guide';
 
 // The dashboard carries the India map data, so it loads on first visit instead of with the app.
 const Dashboard = lazy(() => import('./pages/DashboardHome').then((m) => ({ default: m.DashboardHome })));
@@ -167,6 +168,7 @@ export function App({ backend, landingPage = false }: { backend: Backend; landin
         { path: 'alerts', element: <AlertsPage /> },
         { path: 'reports', element: <Reports /> },
         { path: 'settings', element: <Settings /> },
+        { path: 'guide', element: <GuidePage /> },
         { path: 'm/:entity', element: <Guard><EntityList /></Guard> },
         { path: 'm/:entity/new', element: <Guard><EntityForm /></Guard> },
         { path: 'm/:entity/:id', element: <Guard><EntityDetail /></Guard> },
@@ -204,7 +206,7 @@ export function App({ backend, landingPage = false }: { backend: Backend; landin
     </div></div>
   );
   else if (phase.kind === 'auth' && landingPage && authEntry === 'landing') body = (
-    <LandingPage onStart={() => setAuthEntry('signup')} onSignIn={() => setAuthEntry('signin')} />
+    <LandingPage onStart={() => setAuthEntry('signup')} onSignIn={() => setAuthEntry('signin')} planBackend={backend} />
   );
   else if (phase.kind === 'auth') body = (
     <AuthPage backend={backend} needsSetup={phase.needsSetup} initialMode={authEntry === 'signup' ? 'signup' : 'signin'}

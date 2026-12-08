@@ -2,10 +2,11 @@ import { describe, expect, it, beforeEach, afterEach, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { App } from './App';
+import { Capacitor } from '@capacitor/core';
 import { LocalBackend } from '../lib/store/local';
 import type { AppUser } from '../lib/store/types';
 import { Store } from '../lib/store';
-import { DEFAULT_PLANS, ENDED_MESSAGE, enquiryBusiness, enquiryLink, inviteLink, planValue, siteBase, subState, type BusinessInfo } from '../lib/subscription';
+import { DEFAULT_PLANS, ENDED_MESSAGE, enquiryBusiness, enquiryLink, inviteLink, paymentProvider, planValue, siteBase, subState, type BusinessInfo } from '../lib/subscription';
 
 const DAY = 86400000;
 const iso = (ms: number) => new Date(ms).toISOString();
@@ -41,6 +42,26 @@ async function cloudBackend(b: BusinessInfo) {
 }
 
 describe('subscription helpers', () => {
+  afterEach(() => {
+    delete (window as { Capacitor?: unknown }).Capacitor;
+    vi.restoreAllMocks();
+    vi.unstubAllEnvs();
+  });
+
+  it('selects separate Android payment providers for the direct APK and Play build', () => {
+    vi.spyOn(Capacitor, 'getPlatform').mockReturnValue('android');
+    (window as { Capacitor?: unknown }).Capacitor = { isNativePlatform: () => true };
+    vi.stubEnv('VITE_ANDROID_PAYMENT_PROVIDER', 'razorpay');
+    expect(paymentProvider()).toBe('razorpay');
+    vi.stubEnv('VITE_ANDROID_PAYMENT_PROVIDER', 'play');
+    expect(paymentProvider()).toBe('play');
+    vi.stubEnv('VITE_ANDROID_PAYMENT_PROVIDER', 'invalid');
+    expect(paymentProvider()).toBe('none');
+    vi.spyOn(Capacitor, 'getPlatform').mockReturnValue('ios');
+    vi.stubEnv('VITE_ANDROID_PAYMENT_PROVIDER', 'play');
+    expect(paymentProvider()).toBe('none');
+  });
+
   it('trial, paid and ended, with days left rounded up', () => {
     const now = Date.parse('2026-11-14T10:00:00Z');
     expect(subState(business({ trialEnds: iso(now + 15 * DAY) }), now)).toMatchObject({ kind: 'trial', daysLeft: 15 });
@@ -73,7 +94,7 @@ describe('subscription helpers', () => {
 
 describe('app — subscription (cloud mode)', () => {
   beforeEach(() => { localStorage.clear(); window.location.hash = '#/'; });
-  afterEach(() => { delete (window as { Razorpay?: unknown }).Razorpay; vi.restoreAllMocks(); });
+  afterEach(() => { delete (window as { Razorpay?: unknown }).Razorpay; delete (window as { Capacitor?: unknown }).Capacitor; vi.restoreAllMocks(); vi.unstubAllEnvs(); });
 
   it('the trial banner, the plans with their prices, and paying with Razorpay', async () => {
     const { backend, calls } = await cloudBackend(business());

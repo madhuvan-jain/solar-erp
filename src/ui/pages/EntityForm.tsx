@@ -8,6 +8,7 @@ import { canWrite } from '../../lib/rbac';
 import { localDateTimeOf, todayIso } from '../../lib/format';
 import { FieldInput } from '../components/FieldInput';
 import { errorText, useFeedback } from '../components/feedback';
+import { GUEST_CUSTOMER_VALUE } from '../components/FieldInput';
 import { markDirty } from '../unsaved';
 import { NoAccess, NotFound } from './NotFound';
 
@@ -78,6 +79,7 @@ function FormInner({ entity, rec }: { entity: Entity; rec?: Rec }) {
   }, [store, entity.key, customerId, placeOfSupply, vendorId, rec]);
 
   const set = (k: string, v: unknown) => {
+    const guestSelection = entity.key === 'quotations' && k === 'customerId' && v === GUEST_CUSTOMER_VALUE;
     setValues((s) => {
       // A document picks up its name from the file when no name was typed yet.
       const named = entity.key === 'documents' && k === 'file' && v && typeof v === 'object' && !String(s.name || '').trim()
@@ -89,10 +91,21 @@ function FormInner({ entity, rec }: { entity: Entity; rec?: Rec }) {
       if (g && entity.key === 'documents') Object.assign(located, { lat: g.lat, lng: g.lng, place: g.place || '', takenAt: localDateTimeOf(g.at) });
       // A product's GST and HSN follow its category, unless they were typed in.
       const taxed = entity.key === 'products' && k === 'category' ? categoryPatch(s.category, v, s) : {};
-      return { ...s, [k]: v, ...named, ...located, ...taxed };
+      return {
+        ...s,
+        [k]: guestSelection ? '' : v,
+        ...(entity.key === 'quotations' && k === 'customerId' ? { guestCustomer: guestSelection } : {}),
+        ...named, ...located, ...taxed,
+      };
     });
     setDirty(true);
-    setErrors((e) => { if (!e[k]) return e; const n = { ...e }; delete n[k]; return n; });
+    setErrors((e) => {
+      if (!e[k] && !(entity.key === 'quotations' && k === 'customerId' && e.guestCustomer)) return e;
+      const n = { ...e };
+      delete n[k];
+      if (entity.key === 'quotations' && k === 'customerId') delete n.guestCustomer;
+      return n;
+    });
   };
 
   const backTo = rec ? `/m/${entity.key}/${rec.id}` : `/m/${entity.key}`;
@@ -208,7 +221,9 @@ function FormInner({ entity, rec }: { entity: Entity; rec?: Rec }) {
         )}
         <div className="form-grid">
           {visible.map((f) => (
-            <FieldInput key={f.key} field={f} value={values[f.key]} error={errors[f.key]}
+            <FieldInput key={f.key}
+              field={entity.key === 'quotations' && f.key === 'customerId' ? { ...f, required: values.guestCustomer !== true } : f}
+              value={values[f.key]} error={errors[f.key]}
               onChange={(v) => set(f.key, v)} interState={interState} discount={Number(values.discount) || 0} entityKey={entity.key} formValues={values}
               onUploading={(d) => setUploads((n) => Math.max(0, n + d))} />
           ))}

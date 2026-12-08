@@ -3,7 +3,7 @@
 > Template — have it reviewed by a lawyer before publishing.
 
 **App:** SuryaSetu (“the App”), published by [Legal entity name]
-**Effective date:** [Effective date]
+**Effective date:** 9 December 2026
 
 ## In short
 
@@ -56,8 +56,8 @@ Once you are on those services, their own cookie and privacy rules apply.
 - **Clear site data** in your browser settings removes everything listed above. In device mode this **deletes all the Business’s data on that device**, so the admin should download a backup first (Settings → Download backup).
 - Uninstalling the app icon may not clear the data, because the browser keeps it. Clear the site data as well.
 
-Step-by-step instructions for each browser are on [website URL]/delete-account.html.
+Step-by-step instructions for each browser are on https://suryasetu-l93p.netlify.app/delete-account.html.
 
 ## Contact
 
-[support email] · [phone]
+suryasetusupport@gmail.com · +91 9302430148

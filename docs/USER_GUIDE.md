@@ -87,10 +87,10 @@ Tip: you can bring in many products or customers at once with **Import CSV** on 
 
 ### 1.6 Free trial and subscription (cloud mode)
 - Every new business gets **15 days free**, with every feature and any number of users. The admin sees the days left at the top of the screen.
-- **Settings → Subscription** (on the website) shows your plan and the four plans: **1 month ₹1,000 · 3 months ₹2,500 · 6 months ₹4,500 · 12 months ₹7,500**, GST included. Tap **Pay**, and pay by UPI, card, net banking or wallet in the Razorpay window. The plan starts at once (or after your current trial or plan, so you never lose days).
+- **Settings → Subscription** shows your plan and four plans: **1 month ₹1,000 · 3 months ₹2,500 · 6 months ₹4,500 · 12 months ₹7,500**, GST included. The website and directly downloaded Android APK use Razorpay; the Google Play edition uses Google Play Billing. The plan starts at once (or after your current trial or plan, so you never lose days).
 - One plan covers your whole team. Plans do not renew by themselves.
 - If the trial or plan ends, **nothing is lost**: everyone can still open, print and export everything, but changes pause until a plan is bought.
-- The Android and iPhone apps show your plan's status; buy or renew on the website.
+- The Google Play Android edition supports in-app purchases; the directly downloaded Android APK uses Razorpay. The iPhone app shows status only.
 
 ## 2. Daily work
 
@@ -120,6 +120,7 @@ Tip: you can bring in many products or customers at once with **Import CSV** on 
 
 **5. Quotation**
 - On the lead tap **New quotation** (it makes the customer for you if needed), on the survey tap **Create quotation**, or on the customer tap **New quotation**.
+- If customer details are not available yet, select **Guest customer** in the Customer field. The quotation can be prepared without creating a placeholder customer; select or create the actual customer before confirming the order or converting it to an invoice.
 - Add lines: pick a product and the rate, HSN and GST fill themselves. Change qty, add a line discount % if needed.
 - Enter system size (kW) so the print shows estimated generation, savings and payback.
 - **Print / PDF**, or **Share on WhatsApp** and attach the PDF. Set status **Sent**.

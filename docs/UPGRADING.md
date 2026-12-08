@@ -30,7 +30,7 @@ installed web app or Android APK — never loses or damages what people saved wi
 3. **Cloud mode: run `supabase/schema.sql` first** (Supabase → SQL Editor) whenever it changed, *before* uploading the website. If `supabase/functions/` changed, deploy them next: `SKIP_SECRETS=1 PROJECT_REF=<id> bash scripts/deploy-payments.sh`. Older apps keep working with the new database, but a new app on an old database may not. Version 1.1.0 needs it: invoices are numbered by the database when issued (a new app on the old database would issue invoices without a number), and supplier payments are a new record type.
 4. Website: `npm run build`, upload `dist/`.
 5. Android: `npm run apk` → `../SuryaSetu-<version>.apk`. Always use `npm run apk`: it builds with `CAP_BUILD=1`, which puts the Content-Security-Policy into the app (a plain `npx cap sync` would leave it out).
-   - First time on a machine: `npm run android-tools` (Java 17 and the Android SDK into your home folder; accepts the Android SDK licence).
+   - First time on Linux: `JAVA_MAJOR=21 ANDROID_PLATFORM=36 BUILD_TOOLS=36.0.0 npm run android-tools` installs the JDK and Android SDK into your home folder. On Windows, install JDK 21 and SDK Platform 36; `npm run apk` / `npm run aab` detect the user-local tools.
    - The first build makes the signing key `android/suryasetu-release.jks` and `android/keystore.properties`. **Back up both** (e.g. an encrypted drive). Lose them and the next APK cannot update the installed app — people would have to uninstall it, which deletes its data.
 6. Tell people to download a backup before a big update (good habit, not required).
 

@@ -126,15 +126,15 @@ Suggested screenshots: Dashboard, Leads board, Quotation print preview, GST invo
 | App or game | App |
 | Category | **Business** |
 | Tags (choose up to 5 from Play’s list) | Business management, Invoicing / billing, CRM, Inventory management, Project management (pick the closest tags Play offers) |
-| Email | [support email] |
-| Phone | [phone] |
-| Website | [website URL] |
-| Privacy policy | [website URL]/privacy.html |
+| Email | suryasetusupport@gmail.com |
+| Phone | +91 9302430148 |
+| Website | https://suryasetu-l93p.netlify.app |
+| Privacy policy | https://suryasetu-l93p.netlify.app/privacy.html |
 
 ## App content
 
 ### Privacy policy
-`[website URL]/privacy.html`
+`https://suryasetu-l93p.netlify.app/privacy.html`
 
 ### Ads
 **No**, the app does not contain ads.
@@ -151,7 +151,7 @@ Password: [Demo account password]
 
 Steps: open the app, enter the email and password, tap Sign in.
 The admin sees every module. The link to the business's public enquiry form is in Settings → General (Website enquiry form).
-Account deletion: Settings → Delete my account (type DELETE). Web page: [website URL]/delete-account.html.
+Account deletion: Settings → Delete my account (type DELETE). Web page: https://suryasetu-l93p.netlify.app/delete-account.html.
 Please do not delete the demo account itself during review.
 No OTP or 2FA is needed. Location permission is asked only if you tap "Use my location" on a customer or open the camera (📷 Site photo on an installation, or 📷 Take photo in Documents); camera permission only for the camera.
 ```
@@ -192,9 +192,9 @@ Play counts data as **collected** when it leaves the device, even if it goes to 
 |---|---|
 | Does your app collect or share any of the required user data types? | Yes |
 | Is all user data collected by your app encrypted in transit? | **Yes** (HTTPS / TLS) |
-| Do you provide a way for users to request that their data is deleted? | **Yes**: in the app (**Settings → Delete my account**, type DELETE to confirm), on the web at [website URL]/delete-account.html, and by email to [support email] |
+| Do you provide a way for users to request that their data is deleted? | **Yes**: in the app (**Settings → Delete my account**, type DELETE to confirm), on the web at https://suryasetu-l93p.netlify.app/delete-account.html, and by email to suryasetusupport@gmail.com |
 | Account creation method | Username (email) and password |
-| Delete account URL | [website URL]/delete-account.html |
+| Delete account URL | https://suryasetu-l93p.netlify.app/delete-account.html |
 | In-app account deletion | **Settings → Delete my account** (deletes the login and profile at once). Admins can also delete other users in **Settings → Users & roles → Edit → Delete user**. |
 | Can users request deletion of some data without deleting their account? | Yes (by email; admins and managers delete individual records) |
 
@@ -233,7 +233,7 @@ Notes:
 | COVID-19 contact tracing | No |
 | Advertising ID | No (the app does not use it, and Capacitor does not add the AD_ID permission) |
 | In-app purchases / Payments policy | None. The app sells nothing and shows no prices or links to buy elsewhere; businesses subscribe on the website and the app only shows the plan's status (see `GO-LIVE-STEPS.md` 8f) |
-| Account deletion | In-app: Settings → Delete my account. Web: [website URL]/delete-account.html |
+| Account deletion | In-app: Settings → Delete my account. Web: https://suryasetu-l93p.netlify.app/delete-account.html |
 
 ## Release
 - Start with **Internal testing**, then **Closed testing**. New personal developer accounts must run a closed test with at least 12 testers for 14 days in a row before they can apply for production (check the current rule in Play Console).

@@ -1245,7 +1245,7 @@ export class Store {
     if (!q) throw new AppError('Quotation not found');
     if (['Rejected', 'Expired'].includes(String(q.status))) throw new AppError(`This quotation is ${String(q.status).toLowerCase()}. Set it back to Sent first, or make a new one.`);
     const customer = this.get('customers', q.customerId);
-    if (!customer) throw new AppError('The customer on this quotation no longer exists.');
+    if (!customer) throw new AppError('Select or create a customer on this quotation before confirming the order.');
     let quote = q.status === 'Accepted' ? q : await this.update('quotations', q.id, { status: 'Accepted' }, { allowDuplicate: true });
     const lead = q.leadId ? this.get('leads', q.leadId) : undefined;
     if (lead && lead.status !== 'Won') {
@@ -1276,7 +1276,7 @@ export class Store {
     const already = q.invoiceId ? this.get('invoices', q.invoiceId) : undefined;
     if (already && already.status !== 'Cancelled') throw new AppError(`This quotation was already converted to ${already.number}.`);
     if (['Rejected', 'Expired'].includes(String(q.status))) throw new AppError(`This quotation is ${String(q.status).toLowerCase()}, so it cannot be invoiced. Set it back to Sent first, or make a new one.`);
-    if (!this.get('customers', q.customerId)) throw new AppError('The customer on this quotation no longer exists.');
+    if (!this.get('customers', q.customerId)) throw new AppError('Select or create a customer on this quotation before converting it to an invoice.');
     // Invoicing means the customer said yes: confirm the order first (lead Won, customer an active project).
     if (q.status !== 'Accepted') {
       try { await this.confirmQuotation(q.id, { createProject: false }); }

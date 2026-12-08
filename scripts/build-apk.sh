@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # Builds the signed Android app (APK, or with "aab" the App Bundle for Google Play) next to the project folder:
 #   "../SuryaSetu-<version>.apk"   e.g. /home/<you>/Pycharm_project/ai agent/SuryaSetu-1.1.0.apk
-# Needs Java 17 and the Android SDK (scripts/setup-android-tools.sh puts both in your home folder).
+# Linux-only legacy builder. Needs Java 21 and Android SDK 36 (scripts/setup-android-tools.sh installs both).
 #
 # Updates keep the data on the phone ONLY if every release is signed with the same key. The key is made the
 # first time (android/suryasetu-release.jks + android/keystore.properties). Back both up somewhere safe.
 # Raise "version" in package.json for every release (Android refuses an update with the same or a lower number).
 set -euo pipefail
 cd "$(dirname "$0")/.."
-export JAVA_HOME="${JAVA_HOME:-$HOME/jdk-${JAVA_MAJOR:-17}}" ANDROID_HOME="${ANDROID_HOME:-$HOME/android-sdk}"
+export JAVA_HOME="${JAVA_HOME:-$HOME/jdk-${JAVA_MAJOR:-21}}" ANDROID_HOME="${ANDROID_HOME:-$HOME/android-sdk}"
 export PATH="$JAVA_HOME/bin:$PATH"
 [ -x "$JAVA_HOME/bin/java" ] || { echo "Java not found at $JAVA_HOME — run scripts/setup-android-tools.sh first."; exit 1; }
 [ -d "$ANDROID_HOME/platforms" ] || { echo "Android SDK not found at $ANDROID_HOME — run scripts/setup-android-tools.sh first."; exit 1; }

@@ -117,6 +117,13 @@ export function validateRecord(entity: Entity, data: Record<string, unknown>): R
     const e = validateField(f, data[f.key]);
     if (e) errors[f.key] = e;
   }
+  if (entity.key === 'quotations') {
+    if (data.guestCustomer === true && !isEmpty(data.customerId)) {
+      errors.customerId = 'Choose a saved customer or Guest customer, not both';
+    } else if (data.guestCustomer !== true && isEmpty(data.customerId)) {
+      errors.customerId = 'Choose a customer or select Guest customer';
+    }
+  }
   if (entity.key === 'amcs' && data.startDate && data.endDate && String(data.endDate) < String(data.startDate)) {
     errors.endDate = 'End date cannot be before start date';
   }

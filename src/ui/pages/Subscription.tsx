@@ -7,8 +7,9 @@ import { useStore } from '../../lib/store';
 import { BRAND } from '../../config/brand';
 import { isAdmin } from '../../lib/rbac';
 import { errorText, useFeedback } from '../components/feedback';
+import { buyPlayProduct, obfuscatedPlayAccountId, queryPlayPurchases } from '../../lib/nativePayments';
 import {
-  canPayHere, DEFAULT_PLANS, enquiryLink, inviteLink, planValue, payWithRazorpay, subState, type PaymentRow, type Plan,
+  canPayHere, DEFAULT_PLANS, enquiryLink, inviteLink, paymentProvider, planValue, payWithRazorpay, subState, type PaymentRow, type Plan,
 } from '../../lib/subscription';
 
 const day = (d: Date | string) => new Date(d).toLocaleDateString(BRAND.locale, { day: 'numeric', month: 'short', year: 'numeric' });
@@ -77,6 +78,7 @@ export function SubscriptionCard() {
   const [history, setHistory] = useState<PaymentRow[] | null>(null);
   const [busy, setBusy] = useState('');
   const [note, setNote] = useState('');
+  const provider = paymentProvider();
   const pay = canPayHere();
 
   const loadHistory = () => { void store.backend.payments?.().then(setHistory).catch(() => setHistory([])); };
@@ -92,21 +94,50 @@ export function SubscriptionCard() {
   const monthly = plans.find((p) => p.months === 1);
 
   const buy = async (p: Plan) => {
-    if (!store.backend.createOrder || !store.backend.verifyPayment) return;
+    if (provider === 'none') return;
+    if (provider === 'play' && !store.backend.verifyPlayPurchase) return;
+    if (provider === 'razorpay' && (!store.backend.createOrder || !store.backend.verifyPayment)) return;
     setBusy(p.id); setNote('');
     try {
-      const order = await store.backend.createOrder(p.id);
       const me = store.user!;
-      const r = await payWithRazorpay(order, { name: me.name, email: me.email, phone: me.phone?.replace(/^\+91/, '') }, { name: BRAND.name });
-      if (!r) return; // closed the payment window
-      setNote('Payment received. Confirming it…');
-      try {
-        const done = await store.backend.verifyPayment({ orderId: r.razorpay_order_id, paymentId: r.razorpay_payment_id, signature: r.razorpay_signature });
-        toast(`Thank you! Your plan is active until ${day(done.paidUntil)}.`);
-        setNote('');
-      } catch (e) {
-        // The webhook adds it even when this check could not finish (closed tab, network).
-        setNote(`${errorText(e)} If money was taken, the plan is added automatically within a few minutes. Payment id: ${r.razorpay_payment_id}`);
+      if (provider === 'play') {
+        const accountId = await obfuscatedPlayAccountId(me.id);
+        const existing = (await queryPlayPurchases()).find((x) => x.productId === p.id);
+        if (existing && existing.obfuscatedAccountId !== accountId) {
+          throw new Error('A previous Google Play purchase belongs to a different SuryaSetu account. Sign in with the account that started that purchase.');
+        }
+        const purchase = existing || await buyPlayProduct(p.id, accountId);
+        if (purchase.cancelled) return;
+        if (purchase.pending) {
+          setNote('Google Play is still processing this payment. The plan activates after Google confirms it.');
+          return;
+        }
+        if (purchase.productId !== p.id || purchase.obfuscatedAccountId !== accountId) {
+          throw new Error('Google Play could not match the purchase to this SuryaSetu account.');
+        }
+        setNote('Payment received. Confirming it with Google Play…');
+        try {
+          const done = await store.backend.verifyPlayPurchase!({ productId: purchase.productId, purchaseToken: purchase.purchaseToken });
+          toast(`Thank you! Your plan is active until ${day(done.paidUntil)}.`);
+          setNote('');
+        } catch (e) {
+          const message = errorText(e);
+          setNote(`${message} If Google Play charged you, tap this plan again to finish verification.`);
+          toast(message, true);
+        }
+      } else {
+        const order = await store.backend.createOrder!(p.id);
+        const r = await payWithRazorpay(order, { name: me.name, email: me.email, phone: me.phone?.replace(/^\+91/, '') }, { name: BRAND.name });
+        if (!r) return; // closed the payment window
+        setNote('Payment received. Confirming it…');
+        try {
+          const done = await store.backend.verifyPayment!({ orderId: r.razorpay_order_id, paymentId: r.razorpay_payment_id, signature: r.razorpay_signature });
+          toast(`Thank you! Your plan is active until ${day(done.paidUntil)}.`);
+          setNote('');
+        } catch (e) {
+          // The webhook adds it even when this check could not finish (closed tab, network).
+          setNote(`${errorText(e)} If money was taken, the plan is added automatically within a few minutes. Payment id: ${r.razorpay_payment_id}`);
+        }
       }
       await store.refreshBusiness();
       loadHistory();
@@ -154,8 +185,9 @@ export function SubscriptionCard() {
             })}
           </div>
           <p className="muted small">
-            Secure payment by Razorpay: UPI, cards, net banking and wallets. Card and bank details go to Razorpay only — never to us or this app.
-            Razorpay emails you a receipt.
+            {provider === 'play'
+              ? 'Secure one-time purchase through Google Play. Google Play processes your payment and emails the receipt.'
+              : 'Secure payment by Razorpay: UPI, cards, net banking and wallets. Card and bank details go to Razorpay only — never to us or this app. Razorpay emails you a receipt.'}
           </p>
         </div>
       )}

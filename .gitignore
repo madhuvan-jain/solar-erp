@@ -16,6 +16,7 @@ android/app/build
 android/app/src/main/assets/public
 *.apk
 *.aab
+!public/downloads/SuryaSetu-*.apk
 
 # The tutorial videos are large (about 600 MB): they go to YouTube, not into git. Captions, thumbnails and lists stay.
 user video/**/*.webm

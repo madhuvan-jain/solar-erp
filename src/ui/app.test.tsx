@@ -2,11 +2,15 @@ import { stored } from '../test/records';
 import { describe, expect, it, beforeEach, vi } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { createMemoryRouter, MemoryRouter, RouterProvider } from 'react-router-dom';
 import { App } from './App';
-import { CloudSetupRequired } from './pages/Landing';
+import { EntityForm } from './pages/EntityForm';
+import { GuidePage } from './pages/Guide';
+import { CloudSetupRequired, LandingPage } from './pages/Landing';
 import { LocalBackend } from '../lib/store/local';
 import { AppError, type AppUser } from '../lib/store/types';
-import { Store } from '../lib/store';
+import { Store, StoreContext } from '../lib/store';
+import { FeedbackProvider } from './components/feedback';
 
 async function setupAndRender() {
   window.location.hash = '#/';
@@ -53,6 +57,10 @@ describe('app', () => {
     render(<CloudSetupRequired />);
     const user = userEvent.setup();
     expect(await screen.findByRole('heading', { name: /Run your solar business from first lead to final payment/ })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Download Android app/ })).toHaveAttribute('href', './downloads/SuryaSetu-1.2.3.apk');
+    expect(screen.getAllByRole('button', { name: /Start your free trial/ })).toHaveLength(1);
+    expect(screen.getByRole('link', { name: 'Explore the demo' }).getAttribute('href')).toContain('demo=1');
+    expect(screen.getAllByRole('link', { name: /demo/i })).toHaveLength(1);
     await user.click(screen.getByRole('button', { name: 'Start your free trial now' }));
     expect(screen.getByRole('status')).toHaveTextContent(/Online sign-up is not set up yet/);
   });
@@ -108,6 +116,72 @@ describe('app', () => {
     await user.click(screen.getByRole('button', { name: 'Back to home' }));
     await user.click(screen.getByRole('button', { name: 'Sign in' }));
     expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeInTheDocument();
+  });
+
+  it('loads live subscription plan prices on the public landing page', async () => {
+    const planBackend = {
+      plans: async () => [
+        { id: '1m', months: 1, amountPaise: 125000, label: '1 month' },
+        { id: '6m', months: 6, amountPaise: 600000, label: '6 months' },
+      ],
+    };
+    render(<LandingPage onStart={() => {}} onSignIn={() => {}} planBackend={planBackend} />);
+    expect(await screen.findByRole('heading', { name: 'Plans for your solar business' })).toBeInTheDocument();
+    expect(await screen.findByText('₹1,250')).toBeInTheDocument();
+    expect(screen.getByText('₹1,000 per month')).toBeInTheDocument();
+    expect(screen.getByText('Save ₹1,500 vs monthly')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Start your 15-day free trial' })).toBeInTheDocument();
+  });
+
+  it('opens focused PDF guides from the Guide menu without showing the APK download there', async () => {
+    const backend = new LocalBackend();
+    await backend.prepare();
+    const user = (await backend.setupAdmin('Guide Admin', 'guide@example.com', 'password123', '9876543210')).user;
+    const store = new Store(backend);
+    store.user = user;
+    await store.load();
+    render(
+      <StoreContext.Provider value={store}>
+        <FeedbackProvider><MemoryRouter><GuidePage /></MemoryRouter></FeedbackProvider>
+      </StoreContext.Provider>,
+    );
+    expect(await screen.findByRole('heading', { name: 'App menu PDF guides' })).toBeInTheDocument();
+    const links = screen.getAllByRole('link', { name: /Open PDF guide/ });
+    expect(links).toHaveLength(16);
+    expect(links.every((link) => (link as HTMLAnchorElement).getAttribute('href')?.endsWith('.pdf'))).toBe(true);
+    expect(screen.getByRole('link', { name: /CRM/ })).toHaveAttribute('href', '/guides/crm.pdf');
+    expect(screen.getByRole('link', { name: /Solar Loans/ })).toHaveAttribute('href', '/guides/solar-loans.pdf');
+    expect(screen.queryByRole('link', { name: /Download Android APK/ })).not.toBeInTheDocument();
+  });
+
+  it('makes customer selection optional only while Guest customer is selected', async () => {
+    const backend = new LocalBackend();
+    await backend.prepare();
+    const user = (await backend.setupAdmin('Quote Admin', 'quote@example.com', 'password123', '9876543210')).user;
+    const store = new Store(backend);
+    store.user = user;
+    await store.load();
+    const existing = await store.create('customers', { name: 'Existing buyer', phone: '9876543210' });
+    const userActions = userEvent.setup();
+    const router = createMemoryRouter([
+      { path: '/m/:entity/new', element: <EntityForm /> },
+    ], { initialEntries: ['/m/quotations/new'] });
+    render(
+      <StoreContext.Provider value={store}>
+        <FeedbackProvider>
+          <RouterProvider router={router} />
+        </FeedbackProvider>
+      </StoreContext.Provider>,
+    );
+
+    const customer = await screen.findByLabelText(/^Customer/);
+    expect(customer.closest('.field')?.querySelector('.req')).not.toBeNull();
+    await userActions.selectOptions(customer, '__guest_customer__');
+    expect(customer.closest('.field')?.querySelector('.req')).toBeNull();
+    expect(customer).toHaveValue('__guest_customer__');
+    await userActions.selectOptions(customer, existing.id);
+    expect(customer.closest('.field')?.querySelector('.req')).not.toBeNull();
+    expect(customer).toHaveValue(existing.id);
   });
 
   it('signs out and back in, rejecting a wrong password', async () => {

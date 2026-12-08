@@ -1,7 +1,7 @@
 /// <reference types="vitest" />
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
-import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, readdirSync, unlinkSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -50,8 +50,25 @@ function appCsp(): Plugin {
   };
 }
 
+function omitApkFromNativeBuild(): Plugin {
+  let outDir = 'dist';
+  return {
+    name: 'omit-website-apk-from-native-build',
+    apply: 'build',
+    configResolved(c) { outDir = c.build.outDir; },
+    closeBundle() {
+      if (process.env.CAP_BUILD !== '1') return;
+      const downloads = resolve(outDir, 'downloads');
+      if (!existsSync(downloads)) return;
+      for (const file of readdirSync(downloads)) {
+        if (file.toLowerCase().endsWith('.apk')) unlinkSync(resolve(downloads, file));
+      }
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), stampServiceWorker(), appCsp()],
+  plugins: [react(), stampServiceWorker(), appCsp(), omitApkFromNativeBuild()],
   define: { __APP_VERSION__: JSON.stringify(pkg.version) },
   base: './',
   test: {

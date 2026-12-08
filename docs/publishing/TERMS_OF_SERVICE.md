@@ -4,8 +4,8 @@
 
 **App:** SuryaSetu (“the App”)
 **Provider:** [Legal entity name], [Registered address] (“we”, “us”)
-**Effective date:** [Effective date]
-**Web address of these terms:** [website URL]/terms.html
+**Effective date:** 9 December 2026
+**Web address of these terms:** https://suryasetu-l93p.netlify.app/terms.html
 
 ## 1. About these terms
 
@@ -35,7 +35,7 @@ It is a web app that can also be installed on a phone or computer. Each copy (de
 - **You are the Data Fiduciary** under the Digital Personal Data Protection Act, 2023 for the personal data of your customers, leads, vendors, employees and users. You must have a lawful basis for collecting it, give any notice the law requires, respond to requests from the people concerned, and keep it only as long as needed or required by law.
 - If we host the App for you, we process the data only to provide the service and on your instructions, as your Data Processor. We will not sell it or use it for advertising.
 - Collect only the documents you need. For Aadhaar copies, follow UIDAI rules; where you can, keep a masked copy that hides the first eight digits.
-- Our Privacy Policy at [website URL]/privacy.html explains how the App handles personal data.
+- Our Privacy Policy at https://suryasetu-l93p.netlify.app/privacy.html explains how the App handles personal data.
 
 ## 5. Backups are your responsibility
 
@@ -70,7 +70,7 @@ The App depends on services we do not control, such as Supabase (database, sign-
 
 ## 9. Fees
 
-Each new business gets a free trial of 15 days. After it, the App is used with a paid plan bought in advance by the Business’s admin: ₹1,000 for 1 month, ₹2,500 for 3 months, ₹4,500 for 6 months or ₹7,500 for 12 months. Prices are in Indian rupees and include GST. Plans do not renew automatically. Payments are processed by Razorpay; we do not see or store card or bank details. When a trial or plan ends, changes are paused but the Business’s data stays available to view and export. Delivery, cancellation and refunds are described on our [Pricing, cancellation and refunds](pricing.html) page; in short: [Fees and refund terms]
+Each new business gets a free trial of 15 days. After it, the App is used with a paid plan bought in advance by the Business’s admin: ₹1,000 for 1 month, ₹2,500 for 3 months, ₹4,500 for 6 months or ₹7,500 for 12 months. Prices are in Indian rupees and include GST. Plans do not renew automatically. Website and direct-APK payments are processed by Razorpay; Google Play edition purchases are processed by Google Play. We do not see or store card or bank details. When a trial or plan ends, changes are paused but the Business’s data stays available to view and export. Delivery, cancellation and refunds are described on our [Pricing, cancellation and refunds](pricing.html) page; in short: fees for a plan that has already started are not refunded, except where the law requires it.
 
 ## 10. Availability and changes
 
@@ -90,7 +90,7 @@ To the extent the law allows:
 
 - We are not liable for indirect, incidental, special or consequential loss, or for loss of profit, revenue, data, goodwill or business opportunity.
 - We are not liable for tax, interest or penalties arising from your invoices, returns or filings.
-- Our total liability for all claims in any 12-month period is limited to the amount you paid us for the App in that period, or ₹[Liability cap amount] if you paid nothing.
+- Our total liability for all claims in any 12-month period is limited to the amount you paid us for the App in that period, or ₹1,000 if you paid nothing.
 
 Nothing in these terms limits liability that cannot be limited under Indian law, such as for fraud.
 
@@ -102,11 +102,11 @@ You will compensate us for claims by third parties (including your customers, em
 
 - You can stop using the App at any time. Download a backup first.
 - We may end or suspend access if you seriously breach these terms or the law requires it.
-- After the end, data in cloud mode is deleted as described on our Data Deletion page at [website URL]/delete-account.html, except records that must be kept by law.
+- After the end, data in cloud mode is deleted as described on our Data Deletion page at https://suryasetu-l93p.netlify.app/delete-account.html, except records that must be kept by law.
 
 ## 16. Governing law and disputes
 
-These terms are governed by the laws of India. The courts at **[Jurisdiction city]** have exclusive jurisdiction. Before going to court, please raise the issue with our Grievance Officer ([website URL]/grievance.html) so we can try to resolve it.
+These terms are governed by the laws of India. The courts at **Panna** have exclusive jurisdiction. Before going to court, please raise the issue with our Grievance Officer (https://suryasetu-l93p.netlify.app/grievance.html) so we can try to resolve it.
 
 ## 17. Changes to these terms
 
@@ -115,4 +115,4 @@ We may update these terms. We will change the effective date and, for important 
 ## 18. Contact
 
 [Legal entity name], [Registered address]
-Email: [support email] · Phone: [phone] · Website: [website URL]
+Email: suryasetusupport@gmail.com · Phone: +91 9302430148 · Website: https://suryasetu-l93p.netlify.app

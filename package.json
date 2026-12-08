@@ -1,7 +1,7 @@
 {
   "name": "solar-erp",
   "private": true,
-  "version": "1.2.0",
+  "version": "1.2.3",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -13,10 +13,11 @@
     "rename": "node scripts/rename.mjs",
     "acceptance": "node e2e/acceptance.mjs",
     "brochure": "node scripts/brochure/make-brochure.mjs",
+    "menu-guides": "node scripts/make-menu-guide-pdfs.mjs",
     "demo-data": "node scripts/make-demo-data.mjs",
-    "apk": "bash scripts/build-apk.sh",
+    "apk": "node scripts/build-android.mjs apk",
     "android-tools": "bash scripts/setup-android-tools.sh",
-    "aab": "bash scripts/build-apk.sh aab",
+    "aab": "node scripts/build-android.mjs aab",
     "crawl": "node e2e/crawl.mjs",
     "perf": "node e2e/perf.mjs",
     "fuzz": "node e2e/fuzz.mjs",
@@ -24,20 +25,23 @@
     "offline": "node e2e/offline-start.mjs"
   },
   "dependencies": {
-    "@capacitor/android": "^6.2.1",
-    "@capacitor/core": "^6.2.1",
-    "@capacitor/filesystem": "^6.0.3",
-    "@capacitor/ios": "^6.2.1",
-    "@capacitor/share": "^6.0.3",
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/browser": "^8.0.5",
+    "@capacitor/core": "^8.6.3",
+    "@capacitor/filesystem": "^8.1.5",
+    "@capacitor/ios": "^8.6.3",
+    "@capacitor/share": "^8.0.3",
+    "@capacitor/status-bar": "^8.0.3",
     "@supabase/supabase-js": "^2.45.4",
     "qrcode-generator": "2.0.4",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "react-router-dom": "^6.28.0"
+    "react-router-dom": "^6.30.6"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.10.2",
-    "@capacitor/cli": "^6.2.1",
+    "@capacitor/cli": "^8.6.3",
     "@electric-sql/pglite": "^0.2.17",
     "@testing-library/dom": "^10.4.0",
     "@testing-library/jest-dom": "^6.6.3",

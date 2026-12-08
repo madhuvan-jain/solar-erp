@@ -4,13 +4,13 @@ This is the complete list of what is left, in order, to do on a computer where y
 your own accounts, git, installing software). Everything that could be done without your accounts is already done
 (section 0). Tick the boxes as you go.
 
-**How the business works now (version 1.2.0).** SuryaSetu is a service that many solar companies use, each in its
+**How the business works now (version 1.2.3).** SuryaSetu is a service that many solar companies use, each in its
 own private space ("business"):
 - Anyone who signs up without a company code starts a business: **15 days free**, every feature, the whole team.
   One free trial per email address, also after deleting everything and signing up again. Mobile numbers are validated
   for Indian format but are not verified or used to enforce trial uniqueness in this release.
 - After that, the business's admin buys a plan on the website: **1 month ₹1,000 · 3 months ₹2,500 · 6 months
-  ₹4,500 · 12 months ₹7,500** (GST included), paid through **Razorpay**.
+  ₹4,500 · 12 months ₹7,500** (GST included), paid through **Razorpay on the website/direct APK** or **Google Play Billing in the Play Store app**.
 - If no plan is bought, the business becomes **read-only**: everyone can still see, print and export everything,
   but no business data (records, files, restores, website enquiries) can be changed until a plan is bought. The admin
   can still manage people (approve, disable, delete, change the company code), so former staff can always be locked out.
@@ -36,7 +36,9 @@ activation, Google Play's review (and, with a personal Play account, its 14-day 
 | Database for cloud mode | `supabase/schema.sql`: tables, security rules and checks; safe to run again, and it moves older single-company data into one business by itself |
 | Website hosting settings | `netlify.toml`: build, security headers (CSP, HSTS; Razorpay allowed only where checkout needs it), caching for updates |
 | Android project | `android/`: Capacitor, camera and location permissions, its own security policy |
-| Build commands | `npm run android-tools`, `npm run apk`, `npm run aab` (Android); `npm run ios` (iPhone, on a Mac); `bash scripts/deploy-payments.sh` (payment server) |
+| Build commands | `npm run apk` / `npm run aab` (Android, Windows/macOS/Linux with JDK 21 and Android SDK 36); `npm run ios` (iPhone, on a Mac); `npm run android-tools` is the Linux-only SDK setup helper |
+| Guided demo and user guide | Public landing page and the in-app **Guide** menu; the demo uses a separate device-only storage namespace and never writes to the signed-in cloud business |
+| Android download | `public/downloads/SuryaSetu-1.2.3.apk`; the landing page links here. Replace this file with the matching signed APK for each release before deploying the website |
 | Policy pages for the website and stores | `public/privacy.html` (now with payments), `terms.html` (now with fees), `pricing.html`, `delete-account.html`, `grievance.html` |
 | Store texts and policy texts | `docs/publishing/`: Play listing, data safety answers, App Store listing, release notes, security notes |
 | Your details in one file | `go-live/my-details.json` + `node scripts/fill-details.mjs`: fills every placeholder, the website address for the app and, if wanted, your own Android package id |
@@ -44,11 +46,10 @@ activation, Google Play's review (and, with a personal Play account, its 14-day 
 | Video guide, English and Hindi | `user video/`: 21 + 21 videos with thumbnails, captions and the playlist texts; see `user video/README.md` |
 | `.gitignore` | keeps the signing key, `.env`, build output and the 600 MB of videos out of git |
 
-**Not possible here, so left for you:**
-- creating accounts: GitHub, domain, Supabase, Netlify, Razorpay, Google Play, Apple, email;
-- any git operation;
-- downloading Java and the Android SDK, building the Android app; building the iPhone app (Apple allows that only on a Mac);
-- deploying the payment server, uploading anything.
+**Still needs your accounts or business details before store publication:**
+- Google Play and Apple Developer accounts, including their fees, identity checks and store agreements;
+- the real legal entity, business address, support contact, public website/policy URLs, and reviewer demo credentials in `go-live/my-details.json`;
+- Android/iPhone store listing review, testing on real devices, and final store submission. iOS archives and signing require a Mac with Xcode.
 
 ---
 
@@ -56,7 +57,7 @@ activation, Google Play's review (and, with a personal Play account, its 14-day 
 
 | Item | Cost (approx.) | Notes |
 |---|---|---|
-| A computer with Linux, macOS or Windows (WSL), 8 GB RAM, 10 GB free | — | Node 20, git |
+| A computer with Linux, macOS or Windows, 8 GB RAM, 10 GB free | — | Node 22 or newer, git |
 | Domain name, e.g. `app.yourcompany.in` | ₹700–1,000 a year | GoDaddy, Hostinger, Namecheap… |
 | GitHub account (public repository) | free | |
 | Supabase (cloud database + payment server) | Free to start; **Pro ₹2,100/month (US$25)** needed for a real business | The free plan pauses after a week without use and has no daily backups |
@@ -78,7 +79,7 @@ Decide now:
 ## 2. Move the project to your computer and into git
 
 - [ ] Copy this whole `solar-erp` folder. You can leave out `node_modules/` and `dist/`, which are rebuilt.
-- [ ] Install Node 20 (nodejs.org or `nvm install 20`) and git.
+- [ ] Install Node 22 or newer (nodejs.org or `nvm install 22`) and git.
 - [ ] In the folder:
   ```sh
   npm ci                      # installs the exact versions in package-lock.json
@@ -145,7 +146,7 @@ Decide now:
 ## 5. The website live: Netlify and your domain (30 minutes)
 
 - [ ] netlify.com → **Add new site → Import an existing project → GitHub** → choose the repository.
-  - Netlify reads `netlify.toml` (build `npm run build`, publish `dist`, Node 20).
+  - Netlify reads `netlify.toml` (build `npm run build`, publish `dist`, Node 22).
 - [ ] **Site configuration → Environment variables:**
   - `VITE_SUPABASE_URL` = Project URL from step 4
   - `VITE_SUPABASE_ANON_KEY` = anon key from step 4
@@ -153,6 +154,7 @@ Decide now:
   - Do not set `VITE_PHONE_OTP` in this release. It is reserved for a future SMS-verification update.
   - Nothing else. **Razorpay keys never go here**: anything starting with `VITE_` ends up in the website for everyone to read.
 - [ ] **Deploy.** The first deploy takes 2–3 minutes.
+- [ ] Before deploying an Android release, copy the matching signed APK to `public/downloads/SuryaSetu-<version>.apk` and update the landing-page and guide links to that version. The link is a direct website download; it is not the Play Store listing.
 - [ ] **Domain management → Add a domain** → `app.yourcompany.in`.
   - Add the DNS record your domain seller asks for, usually a CNAME to `<site>.netlify.app`.
   - Wait for the free HTTPS certificate, then turn on **Force HTTPS**.
@@ -183,7 +185,12 @@ The three functions in `supabase/functions/` are the only place that can extend 
   npx supabase@3.1.0 login                                    # once; opens the browser
   PROJECT_REF=<your project id> bash scripts/deploy-payments.sh
   ```
-  It asks for the Key Id, Key Secret, webhook secret and your website address. They are typed hidden and stored only as Supabase secrets (Supabase → Edge Functions → Secrets), never in files.
+  On Windows PowerShell, use the secure setup script instead (it can read the project ref from `.env` and asks whether the keys are TEST or LIVE):
+  ```powershell
+  npx.cmd --yes supabase@3.1.0 login
+  .\scripts\deploy-payments.ps1
+  ```
+  The Key Id and website origins are visible as you type; the Key Secret and webhook secret are hidden. Secrets are sent only to Supabase and are not saved in the project or `.env`.
 - [ ] Razorpay Dashboard → **Account & Settings → Webhooks → Add new webhook**:
   - URL: `https://<your project id>.supabase.co/functions/v1/razorpay-webhook` (the script prints it);
   - Secret: the webhook secret;
@@ -202,6 +209,22 @@ The three functions in `supabase/functions/` are the only place that can extend 
 - [ ] Run `PROJECT_REF=<id> bash scripts/deploy-payments.sh` again with the **live** keys (it replaces the secrets).
 - [ ] Make one real ₹1,000 payment yourself, check it arrives, then refund it from the Razorpay dashboard if you like (section 12 explains what a refund does).
 - [ ] Remove the test business you made (section 12, "remove a business").
+
+### 5c. Android app checkout: direct APK and Google Play
+
+The website and directly downloaded Android APK use Razorpay. The Google Play AAB uses Google Play Billing instead. The plans remain fixed-term, one-time purchases (not auto-renewing); each successful purchase adds the selected number of months.
+
+- [ ] Keep the Android package name `in.suryasetu.erp` in Play Console.
+- [ ] In Play Console, create four **one-time in-app products** with product IDs `1m`, `3m`, `6m`, and `12m`. Set their India prices to ₹1,000, ₹2,500, ₹4,500, and ₹7,500, matching the `plans` table. The app consumes each product after the server verifies and records it, allowing a later renewal.
+- [ ] In the linked Google Cloud project, enable the Google Play Developer API, create a service account, and grant it access to this app in Play Console with permissions to view orders and manage orders. Download a JSON key and keep it private.
+- [ ] In PowerShell from the project directory, sign in to Supabase if needed, then configure the Google service account and deploy its verifier:
+  ```powershell
+  npx.cmd --yes supabase@3.1.0 login
+  .\scripts\deploy-play-billing.ps1
+  ```
+  The script asks for the local JSON file path, sends it only to Supabase, and removes its temporary encoded file. Never paste the JSON or private key into chat, source code, `.env`, or Netlify.
+- [ ] Build the direct-download APK with `npm run apk`; it uses native Razorpay Checkout. Build the Play Store bundle with `npm run aab`; it uses Google Play Billing. Each build selects its payment flow automatically.
+- [ ] Upload the AAB to an internal Play testing track and install it from the Play testing link. Play purchases do not work in a sideloaded APK. Test each product and confirm the subscription/payment history in SuryaSetu before production rollout.
 
 ## 6. First run of the live website (20 minutes)
 
@@ -235,33 +258,19 @@ The website is now live and can take paying customers. They can use it in any br
 
 ### 7a. Upgrade the Android part for Google Play's target API (do this first)
 
-Google Play only accepts apps that target a recent Android version:
-- since 31 Aug 2025: **API 35** (Android 15) for new apps and updates;
-- from Aug 2026 it is expected to be **API 36**. Check the current rule in Play Console → *Policy status* or *App bundle explorer*.
+Google Play requires new apps and updates to target **API 36 (Android 16)** from 31 Aug 2026. Confirm the current rule in Play Console → *Policy status* before each release.
 
-This project is on **Capacitor 6, target API 34**, which is too old for a new Play app. Upgrade (this also upgrades the iPhone part):
+This project has been upgraded to **Capacitor 8**. Its Android project uses compile/target API 36, minimum API 24, AGP 8.13.0 and Gradle 8.14.3; its iOS project targets iOS 15. Do not downgrade these platform versions.
 
-```sh
-npm i @capacitor/core@latest @capacitor/android@latest @capacitor/ios@latest @capacitor/filesystem@latest @capacitor/share@latest
-npm i -D @capacitor/cli@latest
-npx cap migrate                      # updates the android/ and ios/ projects (Gradle, SDK versions, Xcode settings)
-```
-
-- [ ] Open `android/variables.gradle`. `targetSdkVersion` and `compileSdkVersion` must be at least what Play asks for (35 or 36). `npx cap migrate` sets the values its version supports.
-- [ ] Note the Java version the new Capacitor needs (Capacitor 7: Java 21). Then:
-  ```sh
-  JAVA_MAJOR=21 ANDROID_PLATFORM=35 BUILD_TOOLS=35.0.0 npm run android-tools    # use 36 / 36.0.0 if Play asks for 36
-  export JAVA_MAJOR=21                                                           # so npm run apk / aab use that Java
-  ```
-- [ ] Run `npm test` and `npm run build` again: the web part does not change.
-- [ ] Commit. If anything fails, the Capacitor upgrade guide on capacitorjs.com lists each version's changes.
-
-(The older tools, Java 17 and API 34, still build an APK for installing directly while you are still testing the app; only Play needs the upgrade.)
+- [ ] Install Android Studio (free), JDK 21, Android SDK Platform 36 and Android SDK Build-Tools 36.0.0. Android Studio's bundled JBR can be used as the JDK; set `JAVA_HOME` if the build script cannot find it.
+- [ ] In `android/variables.gradle`, keep `compileSdkVersion` and `targetSdkVersion` at 36 and `minSdkVersion` at 24 or higher.
+- [ ] Run `npm ci`, `npm test` and `npm run build`.
+- [ ] `npm run aab` builds the signed Play Store bundle with Google Play Billing; `npm run apk` builds a directly installable APK with native Razorpay Checkout. The first release creates `android/suryasetu-release.jks` and `android/keystore.properties`; back up both securely before publishing. Losing the key can prevent future updates.
 
 ### 7b. Build the app (cloud mode)
 
 - [ ] `.env` holds the Supabase URL, the anon key and `VITE_PUBLIC_URL` (step 5). The app is built with them, so it uses the same cloud database as the website.
-- [ ] Raise `version` in `package.json` for every release (1.2.0 → 1.2.1 → 1.3.0). It becomes the Android `versionCode`.
+- [ ] Raise `version` in `package.json` for every release (1.2.3 → 1.2.4 → 1.3.0). It becomes the Android `versionCode`.
 - [ ] Build:
   ```sh
   npm run apk     # ../SuryaSetu-<version>.apk — for installing directly on test phones
@@ -328,15 +337,13 @@ Everything is in `docs/publishing/PLAY_STORE_LISTING.md` and `go-live/play-store
 - [ ] **Production:** create a release with the same `.aab` (or a newer one), release notes from `docs/publishing/RELEASE_NOTES.md`, countries India (and others if needed), **staged rollout 20%** → send for review.
 - [ ] After approval, raise the rollout to 100%. Add the Play Store link on your website and in WhatsApp messages.
 
-### 8f. Google Play and paid subscriptions: what keeps the app within the rules
-Google Play's Payments policy requires Google Play Billing for digital services **bought inside the app**. SuryaSetu's app never sells anything:
-- the store app (Android and iPhone) shows **no prices, no Pay buttons and no links or words pointing to payment elsewhere**. This is automatic: the app knows it runs inside a store app and hides them;
-- businesses buy their plan on your **website**, and the app only shows the status ("Free trial: 5 days left", "changes are paused");
-- this "use in the app what you bought elsewhere" model is how Netflix and most business software (SaaS) apps work.
+### 8f. Android payment builds and Google Play policy
+- The Play Store AAB (`npm run aab`) uses Google Play Billing for the four one-time, fixed-term products; it does not offer Razorpay checkout.
+- The direct-download APK (`npm run apk`) and website use Razorpay. Do not upload the direct APK build to Google Play.
+- Play Billing products must be configured and the purchase-verification function deployed (section 5c) before testing or publishing the AAB. Install from a Play testing track; sideloaded APKs do not have Play product access.
+- The iPhone app remains status-only; it does not offer a payment button or a link to buy elsewhere.
 
-Rules change (and differ by country, for example India's user-choice billing). Before each submission, read Play Console → Policy → *Payments policy*. If Google ever asks you to sell inside the app, the options are Google Play Billing (Google takes 15% of subscriptions) or user-choice billing; both need extra work in the app.
-
-You may tell customers about prices **outside** the app: your website, WhatsApp, email, phone calls.
+Before each submission, read the current Play Console → Policy → *Payments policy*. Google Play's payment programs and regional rules can change. Do not add a link or instruction in the Play build that directs customers to an outside payment method.
 
 ## 9. The video guide on YouTube (2–3 hours)
 
@@ -369,9 +376,9 @@ Also:
 The website already installs on iPhones (Safari → Share → Add to Home Screen). The App Store app is the same app in an iPhone wrapper. **The iPhone project is ready in `ios/`** (made here with Capacitor): app id, icon, splash screen, the camera / location / photo permission texts Apple requires, and the encryption flag. Apple only lets apps be built on a Mac, so the last steps are yours.
 
 ### 11a. What you need
-- [ ] A **Mac** (any Mac from about 2019 on, macOS 14 or newer) with **Xcode** from the Mac App Store (open it once and accept the licence). Without a Mac: a cloud Mac (MacinCloud, about US$1/hour) or a CI service with macOS (Codemagic, GitHub Actions macOS runners).
+- [ ] A **Mac** compatible with **Xcode 26 or newer**, including the iOS 26 SDK (open Xcode once and accept the licence). Without a Mac: a cloud Mac or a CI service with macOS runners.
 - [ ] **CocoaPods:** `brew install cocoapods` (or `sudo gem install cocoapods`).
-- [ ] Node 20 on the Mac, and this project with your `.env` (step 5).
+- [ ] Node 22 or newer on the Mac, and this project with your `.env` (step 5).
 - [ ] An **iPhone** for testing.
 - [ ] **Apple Developer Program**: developer.apple.com → Enroll (US$99 a year). As an **organisation** (needs a D-U-N-S number; shows your company name, recommended) or as an individual. Approval takes 1–2 days. Turn on two-factor authentication for the Apple ID.
 
@@ -459,7 +466,7 @@ where o.bucket_id = 'files'
 group by 1 order by 1;
 ```
 
-- **Refunds:** refund in the Razorpay dashboard (Transactions → Payments → Refund). A refund does **not** shorten the plan by itself; if you refund in full, also shorten it: `update businesses set paid_until = now() where id = '<business id>';`.
+- **Refunds:** Razorpay payments can be refunded in the Razorpay dashboard (Transactions → Payments → Refund); Play purchases are refunded through Play Console. A refund does **not** shorten the plan by itself; if you refund in full, also shorten it: `update businesses set paid_until = now() where id = '<business id>';`.
 - **GST invoices:** Razorpay's receipt is not a GST tax invoice. If you are GST-registered, issue a GST invoice for each payment (your accounting software, or Razorpay Invoices), with the customer's GSTIN when they give it. Ask a CA about the place-of-supply and e-invoicing rules for your turnover.
 - **Reminders:** the app shows the days left to the admin in the last days of the trial or plan. You may also email or WhatsApp them (outside the app) with your website's pricing link.
 - **Failed or stuck payments:** if a customer says "money taken, plan not added", look in Supabase → Edge Functions → razorpay-webhook → Logs and in `subscription_payments` (`created` = never confirmed). If Razorpay shows the payment captured, run `select public.apply_subscription_payment('<order_…>', '<pay_…>', <amount in paise>);` once (it does nothing if already applied).
@@ -474,7 +481,7 @@ The rule behind everything: **whatever decides money or access runs on your serv
 | **Mod APK**: a changed app that "unlocks premium", hides the banner or fakes "active" | It shows "active" on that phone, but **every save is refused by the database** ("changes are paused"), because the database checks the subscription on every write. There is nothing in the app to unlock | Database rules and triggers (tested: insert, update, delete, files, restore and enquiries are all refused when a business is not active; the tables and functions that decide it cannot be changed from any app) | Nothing more is needed for the subscription. Tell customers to install only from Play / App Store / your website |
 | **Fake app** that copies your look to steal passwords (phishing) | Staff type passwords into someone else's app | Google Play App Signing and your upload key: nobody can publish an update of *your* app; Android refuses an update signed with another key | Publish only under your developer account; put the official Play and App Store links on your website; report impostors in Play Console / to Apple |
 | **Change the price** in the browser before paying | — | The server reads the price from the `plans` table and creates the Razorpay order for exactly that amount; the browser only says which plan | — |
-| **Fake a successful payment** (send a made-up "payment id") | — | The payment is accepted only if Razorpay's signature matches your **secret key** (never sent to the browser) **and** Razorpay itself confirms the payment is captured, for that order, in rupees, for the full amount | Never put the Razorpay Key Secret anywhere except `deploy-payments.sh` |
+| **Fake a successful payment** (send a made-up "payment id" or purchase token) | — | Razorpay is confirmed with its signature and API; Google Play purchases are verified with Google's API and tied to the signed-in account; the server applies either once | Razorpay and Google service-account secrets stay only in Supabase; use the secure deployment scripts |
 | **Use one payment twice**, or send the webhook twice | — | Each order and each payment id counts once (unique in the database, row locked while applying); repeats return "already applied" | — |
 | **Fake a webhook** call | — | The webhook acts only on requests signed with your webhook secret | Use a long random webhook secret |
 | **Call the billing functions directly** or edit the `businesses` table to extend the trial | — | Only the payment server (service role) may call them; the app's login can only *read* its own business (tested). The payment server's two app-facing functions refuse anyone Supabase Auth does not confirm as signed in | Never share the `service_role` key |
@@ -482,7 +489,7 @@ The rule behind everything: **whatever decides money or access runs on your serv
 | **Account sharing** ("one login for everyone", as people do with Netflix) | — | Not worth it: one plan covers **every user** of a business, so each staff member simply gets their own login, with their own role | If you ever charge per user, add a user limit in the database at that time |
 | **See another company's data** | — | Every record, person, file, counter and enquiry belongs to one business, and the database shows each person only their own business (tested: reading, changing, deleting, planting records, files, stock, numbering, people, phone numbers). A file belongs to the business of whoever uploaded it, so a file path copied into another business's record opens nothing (tested). The company code is shown only to the admin | — |
 | **A staff member leaves** or loses a phone | They could still sign in | The admin disables or deletes the user (Settings → Users & access); from that moment the database refuses that login everything, even on a phone that is still signed in | Ask staff to use a screen lock |
-| **Leaked keys** | Depends on the key | The anon key is public by design. The `service_role` key and the Razorpay secrets live only in Supabase's secret store | If one leaks: Supabase → Project Settings → API → roll the key; Razorpay → regenerate keys, then run `deploy-payments.sh` again |
+| **Leaked keys** | Depends on the key | The anon key is public by design. The `service_role` key, Razorpay secrets and Google Play service-account key live only in Supabase's secret store | If one leaks: rotate it at its provider, then redeploy it with the secure setup script |
 | **Guess passwords, spam sign-ups or enquiries** | — | Supabase Auth's rate limits; password length rules; enquiry form limits (5 per hour per connection, 1 per mobile per day, hidden bot field) | Keep Supabase's rate limits on (Authentication → Rate Limits). (Supabase's CAPTCHA option would also need a change in the app's sign-in screen; do not switch it on by itself) |
 | **Inject code** (XSS) into a page | — | The Content-Security-Policy lets the page run only its own code (and Razorpay's checkout, only for paying); React escapes all text | Keep `netlify.toml`'s headers |
 | **Lose the database** | Lost data | Supabase Pro daily backups | Weekly backup download; optional Point-in-Time Recovery add-on |

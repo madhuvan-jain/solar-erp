@@ -1,11 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { daysBetween, prepareDemo, shiftDate, type DemoFile } from './demo';
+import { countersBeforeDemo, dataBeforeDemo, daysBetween, demoState, keepBeforeDemo, prepareDemo, setDemoState, shiftDate, type DemoFile } from './demo';
 import { LocalBackend } from './store/local';
 import { Store } from './store/store';
 import { computeAlerts } from './alerts';
 import { backupProblem } from '../ui/pages/Settings';
+import { DEMO_ROOT } from './store/workspace';
 
 const FILE = JSON.parse(readFileSync(join(__dirname, '..', '..', 'public', 'demo', 'demo-data.json'), 'utf8')) as DemoFile;
 
@@ -62,5 +63,46 @@ describe('demo data', () => {
     const before = s.all('invoices').map((i) => String(i.number));
     const inv = await s.create('invoices', { customerId: c.id, date: new Date().toISOString().slice(0, 10), items: [{ description: 'Test', qty: 1, rate: 100, gstRate: 5 }] });
     expect(before).not.toContain(inv.number);
+  });
+
+  it('keeps the isolated demo workspace separate from a real device business', async () => {
+    const realBackend = new LocalBackend();
+    const realUser = (await realBackend.setupAdmin('Client Admin', 'client@example.com', 'password123', '9876543210')).user;
+    const realStore = new Store(realBackend);
+    realStore.user = realUser;
+    await realStore.load();
+    await realStore.create('customers', { name: 'Real Client', phone: '9876543211', lifecycle: 'Prospect' });
+
+    const sandboxRoot = `${DEMO_ROOT}test-${Date.now()}:`;
+    const demoBackend = new LocalBackend(sandboxRoot);
+    const demoUser = (await demoBackend.setupAdmin('Demo Admin', 'demo@suryasetu.invalid', 'password123', '9876543212')).user;
+    const demoStore = new Store(demoBackend);
+    demoStore.user = demoUser;
+    await demoStore.load();
+    const originalDemoData = demoStore.exportAll();
+    await keepBeforeDemo(originalDemoData, demoBackend.counters?.());
+    await demoStore.create('customers', { name: 'Sample Client', phone: '9876543213', lifecycle: 'Prospect' });
+    await setDemoState({ loadedAt: new Date().toISOString(), userIds: [], hasBefore: true });
+
+    const earlierDemoData = await dataBeforeDemo();
+    await demoStore.replaceAll(earlierDemoData || {}, { counters: countersBeforeDemo(), keepCounters: false });
+    await setDemoState(null);
+    expect(demoState()).toBeNull();
+
+    const realReload = new LocalBackend();
+    const realUserAfter = await realReload.currentUser();
+    expect(realUserAfter?.email).toBe('client@example.com');
+    const reloadedRealStore = new Store(realReload);
+    reloadedRealStore.user = realUserAfter!;
+    await reloadedRealStore.load();
+    expect(reloadedRealStore.all('customers').map((c) => c.name)).toContain('Real Client');
+
+    const demoReload = new LocalBackend(sandboxRoot);
+    const demoUserAfter = await demoReload.currentUser();
+    expect(demoUserAfter?.email).toBe('demo@suryasetu.invalid');
+    const reloadedDemoStore = new Store(demoReload);
+    reloadedDemoStore.user = demoUserAfter!;
+    await reloadedDemoStore.load();
+    expect(reloadedDemoStore.all('customers')).toHaveLength(0);
   });
 });

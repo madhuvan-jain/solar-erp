@@ -1,7 +1,7 @@
 # Accessibility Statement
 
 **App:** SuryaSetu (“the App”), published by [Legal entity name]
-**Last reviewed:** [Effective date]
+**Last reviewed:** 9 December 2026
 
 We want everyone on a solar team, in the office or on a rooftop, to be able to use the App. This statement says honestly what works today and what does not. The App has **not** been formally audited against WCAG 2.1 or 2.2, and we do not claim conformance.
 
@@ -35,6 +35,6 @@ We want everyone on a solar team, in the office or on a rooftop, to be able to u
 
 If something is hard to use, please tell us. Say which screen, what device and browser, and any assistive technology you use.
 
-Email: [support email] · Phone: [phone]
+Email: suryasetusupport@gmail.com · Phone: +91 9302430148
 
 We aim to reply within 5 working days. If a fix will take time, we will try to give you another way to get the information or complete the task.

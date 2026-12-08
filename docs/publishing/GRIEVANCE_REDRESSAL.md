@@ -3,8 +3,8 @@
 > Template — have it reviewed by a lawyer before publishing.
 
 **App:** SuryaSetu (“the App”), published by [Legal entity name]
-**Effective date:** [Effective date]
-**Web address of this page:** [website URL]/grievance.html
+**Effective date:** 9 December 2026
+**Web address of this page:** https://suryasetu-l93p.netlify.app/grievance.html
 
 We want to fix problems quickly. This page tells you how to complain about the App, about how your personal data is handled, or about content in it.
 
@@ -12,12 +12,12 @@ We want to fix problems quickly. This page tells you how to complain about the A
 
 | | |
 |---|---|
-| Name | [Grievance Officer name] |
+| Name | Madhuvan Jain |
 | Designation | Grievance Officer |
 | Company | [Legal entity name] |
 | Address | [Registered address] |
-| Email | [support email] |
-| Phone | [phone] (working days, 10 am to 6 pm IST) |
+| Email | suryasetusupport@gmail.com |
+| Phone | +91 9302430148 (working days, 10 am to 6 pm IST) |
 
 This officer is named under the Information Technology Act, 2000, the IT (Reasonable Security Practices and Procedures and Sensitive Personal Data or Information) Rules, 2011, the IT (Intermediary Guidelines and Digital Media Ethics Code) Rules, 2021, and the Digital Personal Data Protection Act, 2023 (“DPDP Act”). This person can also answer questions about how personal data is processed.
 
@@ -33,7 +33,7 @@ If you are a customer of a solar business that uses the App, that business is re
 
 ## How to complain
 
-Email **[support email]** with the subject **Grievance**, or write to the address above. Please include:
+Email **suryasetusupport@gmail.com** with the subject **Grievance**, or write to the address above. Please include:
 
 1. Your name and how to contact you.
 2. The name of the solar business (if you are its customer, lead or employee).
@@ -55,10 +55,10 @@ These times meet the limits in the IT Rules, 2011 (one month) and the Intermedia
 
 - **Personal data complaints:** after using this process, you may complain to the **Data Protection Board of India** under the DPDP Act. The Act expects you to use the grievance process first.
 - **Other complaints about content** under the Intermediary Rules: where those rules apply, you may appeal to a Grievance Appellate Committee set up by the Government of India, within 30 days of our decision.
-- You may also go to the courts at [Jurisdiction city], as stated in our Terms of Service.
+- You may also go to the courts at Panna, as stated in our Terms of Service.
 
 ## Related pages
 
-- Privacy Policy: [website URL]/privacy.html
-- Delete your account and data: [website URL]/delete-account.html
-- Terms of Service: [website URL]/terms.html
+- Privacy Policy: https://suryasetu-l93p.netlify.app/privacy.html
+- Delete your account and data: https://suryasetu-l93p.netlify.app/delete-account.html
+- Terms of Service: https://suryasetu-l93p.netlify.app/terms.html

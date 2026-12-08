@@ -30,6 +30,7 @@ interface Props {
 }
 
 const str = (v: unknown) => (v === undefined || v === null ? '' : String(v));
+export const GUEST_CUSTOMER_VALUE = '__guest_customer__';
 
 export function FieldInput({ field, value, onChange, error, interState, discount, onUploading, entityKey, idPrefix = 'f-', noCreate, formValues }: Props) {
   const store = useStore();
@@ -55,13 +56,15 @@ export function FieldInput({ field, value, onChange, error, interState, discount
       const list = store.all(field.ref!);
       const target = getEntity(field.ref!);
       const creatable = !noCreate && canQuickCreate(store, field.ref);
+      const guestCustomer = entityKey === 'quotations' && field.key === 'customerId';
       control = (
         <>
-          <select className={cls} {...aria} value={str(value)}
+          <select className={cls} {...aria} value={guestCustomer && formValues?.guestCustomer ? GUEST_CUSTOMER_VALUE : str(value)}
             onChange={(e) => (e.target.value === CREATE_NEW ? setCreating(true) : onChange(e.target.value))}>
             <option value="">— Select —</option>
             {list.map((r) => <option key={r.id} value={r.id}>{store.titleOf(field.ref!, r.id)}{r.number && store.titleOf(field.ref!, r.id) !== r.number ? ` (${r.number})` : ''}</option>)}
             {!!value && !store.get(field.ref!, value) && <option value={str(value)}>(deleted record)</option>}
+            {guestCustomer && <option value={GUEST_CUSTOMER_VALUE}>Guest customer (details not available)</option>}
             {creatable && <option value={CREATE_NEW}>+ Create new {target!.label.toLowerCase()}…</option>}
           </select>
           {creating && (

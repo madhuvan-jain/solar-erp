@@ -2,6 +2,8 @@
 // businesses, plans, business_active): the app only shows it. A changed app cannot unlock anything — after the
 // trial or paid period, the database itself refuses changes.
 import { isNativeApp } from './nativeSave';
+import { Capacitor } from '@capacitor/core';
+import { openNativeRazorpay } from './nativePayments';
 
 export interface BusinessInfo {
   id: string;
@@ -57,11 +59,17 @@ export function planValue(p: Plan, monthly: Plan | undefined = DEFAULT_PLANS[0])
   return { rupees, perMonth, saving };
 }
 
-/**
- * Paying inside the app is only on the website. The Play Store and App Store apps do not sell or point to
- * payment elsewhere (store rules); they show the status only, and the admin manages the plan on the website.
- */
-export const canPayHere = (): boolean => !isNativeApp();
+export type PaymentProvider = 'razorpay' | 'play' | 'none';
+
+/** Website uses Razorpay; Android APK/AAB builds select their compliant provider at build time. */
+export function paymentProvider(): PaymentProvider {
+  if (!isNativeApp()) return 'razorpay';
+  if (Capacitor.getPlatform() !== 'android') return 'none';
+  const provider = import.meta.env.VITE_ANDROID_PAYMENT_PROVIDER;
+  return provider === 'razorpay' || provider === 'play' ? provider : 'none';
+}
+
+export const canPayHere = (): boolean => paymentProvider() !== 'none';
 
 /**
  * The website's address for links people share (invite links, enquiry form): the public website when it is set
@@ -116,6 +124,10 @@ export function loadRazorpay(): Promise<RazorpayCtor> {
  */
 export async function payWithRazorpay(order: { orderId: string; amount: number; keyId: string; label: string },
   who: { name: string; email: string; phone?: string }, brand: { name: string; color?: string }): Promise<RazorpayResponse | null> {
+  if (isNativeApp()) {
+    if (paymentProvider() !== 'razorpay') throw new Error('Razorpay checkout is not enabled in this app build.');
+    return openNativeRazorpay(order, who, brand);
+  }
   const Razorpay = await loadRazorpay();
   return new Promise((resolve, reject) => {
     // A failed attempt keeps Razorpay's window open so the person can try again (another UPI app, another card):

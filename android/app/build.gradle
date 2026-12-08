@@ -13,6 +13,15 @@ if (keyFile.exists()) keyFile.withInputStream { keyProps.load(it) }
 android {
     namespace "in.suryasetu.erp"
     compileSdk rootProject.ext.compileSdkVersion
+    flavorDimensions += "payment"
+    productFlavors {
+        direct {
+            dimension "payment"
+        }
+        play {
+            dimension "payment"
+        }
+    }
     defaultConfig {
         applicationId "in.suryasetu.erp"
         minSdkVersion rootProject.ext.minSdkVersion
@@ -57,6 +66,8 @@ dependencies {
     implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
     implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
     implementation project(':capacitor-android')
+    directImplementation 'com.razorpay:checkout:1.6.41'
+    playImplementation 'com.android.billingclient:billing:9.1.0'
     testImplementation "junit:junit:$junitVersion"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"

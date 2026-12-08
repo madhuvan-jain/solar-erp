@@ -21,10 +21,10 @@ Before submitting, test on a real iPhone: sign-up, “Use my location”, the si
 | Subtitle | `Solar CRM, GST billing & AMC` (28) | 30 |
 | Primary category | Business | |
 | Secondary category | Productivity | |
-| Support URL | [website URL]/grievance.html (or a support page with [support email] and [phone]) | |
-| Marketing URL | [website URL] | |
-| Privacy Policy URL | [website URL]/privacy.html | |
-| Copyright | © [Copyright year] [Legal entity name] | |
+| Support URL | https://suryasetu-l93p.netlify.app/grievance.html (or a support page with suryasetusupport@gmail.com and +91 9302430148) | |
+| Marketing URL | https://suryasetu-l93p.netlify.app | |
+| Privacy Policy URL | https://suryasetu-l93p.netlify.app/privacy.html | |
+| Copyright | © 2026 [Legal entity name] | |
 
 **Promotional text** (max 170) — 151 characters
 
@@ -160,12 +160,12 @@ This app is business software for solar installation companies in India (leads, 
 
 The demo account is the Admin of a demo business with demo data, so every module is visible from the menu. Staff join a business with its company code ("Create account" → "Join my company") and wait for the admin's approval; the demo account is already set up.
 
-Account deletion: Settings → Delete my account → type DELETE → Delete my account. This deletes the login and profile immediately. Please test it with a second account you create, not the demo admin. The policy is at [website URL]/delete-account.html.
+Account deletion: Settings → Delete my account → type DELETE → Delete my account. This deletes the login and profile immediately. Please test it with a second account you create, not the demo admin. The policy is at https://suryasetu-l93p.netlify.app/delete-account.html.
 
 The app makes no in-app purchases and shows no prices or purchase links. It is business software licensed directly to companies (business-to-business); companies manage their subscription outside the app. The app only shows whether the company's plan is active.
 It does not use the microphone or contacts. The camera is used only when the user takes a site photo (📷 Site photo on an installation, or 📷 Take photo in Documents). Location is used only when the user taps "Use my location" on a customer record, or while the camera is open, to save or stamp that site's position. Phone numbers open the dialler and WhatsApp buttons open WhatsApp only when tapped.
 
-Contact: [Grievance Officer name], [support email], [phone].
+Contact: Madhuvan Jain, suryasetusupport@gmail.com, +91 9302430148.
 ```
 
 ## Export compliance

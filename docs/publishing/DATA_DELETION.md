@@ -3,8 +3,8 @@
 > Template — have it reviewed by a lawyer before publishing.
 
 **App:** SuryaSetu (“the App”), published by [Legal entity name]
-**Effective date:** [Effective date]
-**Web address of this page:** [website URL]/delete-account.html
+**Effective date:** 9 December 2026
+**Web address of this page:** https://suryasetu-l93p.netlify.app/delete-account.html
 
 This page explains how to delete a user account and personal data from the App, what we have to keep, and how long it takes. It is the account deletion link for app stores.
 
@@ -12,9 +12,9 @@ This page explains how to delete a user account and personal data from the App, 
 
 Send an email from the address you sign in with. You do not need to fill in any form.
 
-<p class="cta"><a class="button" href="mailto:[support email]?subject=Account%20deletion%20request&amp;body=Please%20delete%20my%20account%20and%20personal%20data.%0D%0A%0D%0AName%3A%20%0D%0AEmail%20I%20sign%20in%20with%3A%20%0D%0ACompany%20(solar%20business)%20name%3A%20%0D%0ADelete%3A%20my%20staff%20account%20%2F%20my%20data%20as%20a%20customer%20%2F%20both%0D%0A">Email us to delete my account</a></p>
+<p class="cta"><a class="button" href="mailto:suryasetusupport@gmail.com?subject=Account%20deletion%20request&amp;body=Please%20delete%20my%20account%20and%20personal%20data.%0D%0A%0D%0AName%3A%20%0D%0AEmail%20I%20sign%20in%20with%3A%20%0D%0ACompany%20(solar%20business)%20name%3A%20%0D%0ADelete%3A%20my%20staff%20account%20%2F%20my%20data%20as%20a%20customer%20%2F%20both%0D%0A">Email us to delete my account</a></p>
 
-If the button does not open your email app, write to **[support email]** with the subject **Account deletion request**. Tell us your name, the email you sign in with (or the phone number the business has for you), and the name of the solar business.
+If the button does not open your email app, write to **suryasetusupport@gmail.com** with the subject **Account deletion request**. Tell us your name, the email you sign in with (or the phone number the business has for you), and the name of the solar business.
 
 We reply within 24 hours to confirm we received it. We may ask you to confirm your identity so nobody can delete someone else’s data.
 
@@ -88,6 +88,6 @@ When a record must be kept, we and the business will delete everything else (for
 
 ## Other ways to reach us
 
-Grievance Officer: **[Grievance Officer name]**, [Legal entity name], [Registered address]
-Email: [support email] · Phone: [phone]
-More: [website URL]/grievance.html and [website URL]/privacy.html
+Grievance Officer: **Madhuvan Jain**, [Legal entity name], [Registered address]
+Email: suryasetusupport@gmail.com · Phone: +91 9302430148
+More: https://suryasetu-l93p.netlify.app/grievance.html and https://suryasetu-l93p.netlify.app/privacy.html

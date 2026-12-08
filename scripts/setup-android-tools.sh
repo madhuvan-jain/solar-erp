@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # One-time: puts Java and the Android SDK in your home folder (no sudo, nothing system-wide).
-# Versions can be chosen (after upgrading Capacitor for Google Play's target API, see GO-LIVE-STEPS.md):
-#   JAVA_MAJOR=21 ANDROID_PLATFORM=35 BUILD_TOOLS=35.0.0 npm run android-tools
+# Linux-only setup helper. The cross-platform Android build command is npm run apk / npm run aab.
+#   JAVA_MAJOR=21 ANDROID_PLATFORM=36 BUILD_TOOLS=36.0.0 npm run android-tools
 # Running it means you accept the Android SDK licence (https://developer.android.com/studio/terms).
 # About 1.5 GB of downloads: Java from Adoptium (Eclipse Temurin), the SDK from Google.
 set -euo pipefail
-JAVA_MAJOR="${JAVA_MAJOR:-17}"
-ANDROID_PLATFORM="${ANDROID_PLATFORM:-34}"
-BUILD_TOOLS="${BUILD_TOOLS:-34.0.0}"
+JAVA_MAJOR="${JAVA_MAJOR:-21}"
+ANDROID_PLATFORM="${ANDROID_PLATFORM:-36}"
+BUILD_TOOLS="${BUILD_TOOLS:-36.0.0}"
 JDK_DIR="${JDK_DIR:-$HOME/jdk-$JAVA_MAJOR}"
 SDK_DIR="${ANDROID_HOME:-$HOME/android-sdk}"
 TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT

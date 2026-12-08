@@ -5,7 +5,7 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { PGlite } from '@electric-sql/pglite';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { randomUUID, createHmac } from 'node:crypto';
+import { randomUUID, createHash, createHmac, generateKeyPairSync } from 'node:crypto';
 import { useTestDb } from '../test/fakeSupabaseJsr';
 
 const KEY_ID = 'rzp_test_KEYID12345';
@@ -23,6 +23,7 @@ const q = (sql: string, p: unknown[] = []) => db.query<Record<string, unknown>>(
 
 // Razorpay's API, as far as the functions use it.
 const rz = { orders: [] as { amount: number; auth: string }[], payments: {} as Record<string, Record<string, unknown>>, captures: 0, nextOrder: 1 };
+const playPurchases: Record<string, Record<string, unknown>> = {};
 const realFetch = globalThis.fetch;
 
 async function signup(key: string, email: string, phone?: string, join?: string) {
@@ -53,7 +54,7 @@ beforeAll(async () => {
   await db.exec(readFileSync('supabase/schema.sql', 'utf8'));
   await signup('owner', 'owner@a.com', '9811100001');
   const code = (await q('select join_code from businesses')).rows[0].join_code as string;
-  await signup('sales', 'sales@a.com', undefined, code);
+  await signup('sales', 'sales@a.com', '9811100003', code);
   await q(`update profiles set role = 'sales' where id = $1`, [ids.sales]);
   await signup('other', 'other@b.com', '9811100002'); // another business
   useTestDb(db, tokens);
@@ -62,6 +63,13 @@ beforeAll(async () => {
     SUPABASE_URL: 'https://x.supabase.co', SUPABASE_SERVICE_ROLE_KEY: 'service-role-key',
     RAZORPAY_KEY_ID: KEY_ID, RAZORPAY_KEY_SECRET: KEY_SECRET, RAZORPAY_WEBHOOK_SECRET: WEBHOOK_SECRET, ALLOWED_ORIGINS: SITE,
   };
+  const serviceAccountKey = generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey
+    .export({ type: 'pkcs8', format: 'pem' }).toString();
+  env.GOOGLE_PLAY_SERVICE_ACCOUNT_B64 = Buffer.from(JSON.stringify({
+    client_email: 'play-billing@example.iam.gserviceaccount.com',
+    private_key: serviceAccountKey,
+  })).toString('base64');
+  env.GOOGLE_PLAY_PACKAGE_NAME = 'in.suryasetu.erp';
   let current = '';
   (globalThis as unknown as { Deno: unknown }).Deno = {
     env: { get: (k: string) => env[k] },
@@ -69,6 +77,23 @@ beforeAll(async () => {
   };
   globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = String(input);
+    if (url === 'https://oauth2.googleapis.com/token') {
+      return new Response(JSON.stringify({ access_token: 'google-play-test-token', expires_in: 3600 }));
+    }
+    if (url.startsWith('https://androidpublisher.googleapis.com/')) {
+      if (new Headers(init?.headers).get('Authorization') !== 'Bearer google-play-test-token') {
+        return new Response('{}', { status: 401 });
+      }
+      const m = /\/purchases\/products\/([^/]+)\/tokens\/([^/]+)$/.exec(url);
+      if (!m) return new Response('{}', { status: 404 });
+      const purchase = playPurchases[decodeURIComponent(m[2])];
+      if (!purchase) return new Response('{}', { status: 404 });
+      if (init?.method === 'POST') {
+        purchase.consumptionState = 1;
+        return new Response(null, { status: 204 });
+      }
+      return new Response(JSON.stringify(purchase));
+    }
     if (!url.startsWith('https://api.razorpay.com/')) return realFetch(input, init);
     const auth = new Headers(init?.headers).get('Authorization') || '';
     if (auth !== 'Basic ' + btoa(`${KEY_ID}:${KEY_SECRET}`)) return new Response(JSON.stringify({ error: { description: 'auth' } }), { status: 401 });
@@ -87,7 +112,7 @@ beforeAll(async () => {
     return new Response('{}', { status: 404 });
   }) as typeof fetch;
 
-  for (const fn of ['create-order', 'verify-payment', 'razorpay-webhook']) {
+  for (const fn of ['create-order', 'verify-payment', 'razorpay-webhook', 'verify-play-purchase']) {
     current = fn;
     const path = fileURLToPath(new URL(`../../supabase/functions/${fn}/index.ts`, import.meta.url));
     await import(/* @vite-ignore */ path);
@@ -190,5 +215,38 @@ describe('payment server (the real functions, end to end)', () => {
     // An order that is not one of ours (another product on the same Razorpay account).
     const foreign = event('order_NOTOURS000001', 'pay_HOOK0000000003', 100000);
     expect(await (await hook(foreign, sign(foreign, WEBHOOK_SECRET))).text()).toBe('Ignored');
+  });
+
+  it('Google Play purchases are tied to the signed-in admin, the listed product, and applied only once', async () => {
+    const purchaseToken = 'play_purchase_owner_012345678901';
+    const accountId = createHash('sha256').update(ids.owner).digest('hex');
+    playPurchases[purchaseToken] = {
+      productId: '3m',
+      purchaseToken,
+      purchaseState: 0,
+      consumptionState: 0,
+      quantity: 1,
+      orderId: 'GPA.1234-5678-9012-34567',
+      obfuscatedExternalAccountId: accountId,
+    };
+
+    expect((await json(await call('verify-play-purchase', { productId: '3m', purchaseToken }))).status).toBe(401);
+    expect((await json(await call('verify-play-purchase', { productId: '99m', purchaseToken }, 'tok_owner'))).status).toBe(400);
+    expect((await json(await call('verify-play-purchase', { productId: '3m', purchaseToken }, 'tok_other'))).status).toBe(400);
+    expect(playPurchases[purchaseToken].consumptionState).toBe(0);
+
+    const before = (await q('select paid_until from businesses where id = $1', [await bizOf('owner')])).rows[0].paid_until;
+    const first = await json(await call('verify-play-purchase', { productId: '3m', purchaseToken }, 'tok_owner'));
+    expect(first).toMatchObject({ status: 200, body: { already: false } });
+    expect(playPurchases[purchaseToken].consumptionState).toBe(1);
+    const row = (await q('select plan, amount_paise, status, payment_id from subscription_payments where order_id = $1',
+      [`play_${createHash('sha256').update(purchaseToken).digest('hex')}`])).rows[0];
+    expect(row).toEqual({ plan: '3m', amount_paise: 250000, status: 'paid', payment_id: 'GPA.1234-5678-9012-34567' });
+    const after = (await q('select paid_until from businesses where id = $1', [await bizOf('owner')])).rows[0].paid_until;
+    expect((await q(`select $1::timestamptz = $2::timestamptz + interval '3 months' ok`, [after, before])).rows[0].ok).toBe(true);
+
+    expect(await json(await call('verify-play-purchase', { productId: '3m', purchaseToken }, 'tok_owner')))
+      .toMatchObject({ status: 200, body: { already: true } });
+    expect((await q('select paid_until from businesses where id = $1', [await bizOf('owner')])).rows[0].paid_until).toEqual(after);
   });
 });

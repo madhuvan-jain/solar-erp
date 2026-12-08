@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The iPhone / iPad app. Runs on a Mac only (Apple's rule): needs Xcode 15+ (App Store → Xcode) and CocoaPods.
+# The iPhone / iPad app. Runs on a Mac only: needs Xcode 26+ with the iOS 26 SDK and CocoaPods.
 #   bash scripts/build-ios.sh        → builds the app's pages, copies them into ios/, opens Xcode
 # Then in Xcode: choose your Team (Signing & Capabilities), Product → Archive → Distribute App → App Store Connect.
 # Raise "version" in package.json for every App Store version; the build number below goes up by itself.

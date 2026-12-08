@@ -5,4 +5,5 @@ export const BRAND = {
   tagline: 'Solar business, end to end',
   currency: 'INR',
   locale: 'en-IN',
+  website: 'https://suryasetu-l93p.netlify.app',
 };

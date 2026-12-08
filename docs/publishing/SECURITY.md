@@ -3,7 +3,7 @@
 > Template — have it reviewed by a lawyer before publishing.
 
 **App:** SuryaSetu (“the App”), published by [Legal entity name]
-**Effective date:** [Effective date]
+**Effective date:** 9 December 2026
 
 This page explains how the App protects data, what it does not do yet, and how to report a security problem. It describes the software as it is today. We do not claim any security certification.
 
@@ -21,7 +21,7 @@ This page explains how the App protects data, what it does not do yet, and how t
 - Only **admins and managers can delete** records. Only **admins** can change users and roles, change company settings, or restore a backup.
 - **Many businesses, kept apart:** every record, person, file, counter and enquiry belongs to one business, and the database shows each person only their own business. A business is started by signing up without a company code (that person is its admin); staff join with the business's company code and see nothing until its admin approves them. Each business always keeps **at least one active admin**.
 - **Subscription enforced in the database:** a business has a 15-day free trial, then a paid plan. After the end, the database refuses every change to business data (records, file uploads and deletions, restores, website enquiries) while reads and exports keep working; the admin can still manage people. The tables and functions that decide this cannot be changed from the website or the apps, so a modified app cannot unlock anything. One free trial per email address and per mobile number, remembered (as one-way hashes) even after deletion; optionally only with a mobile number confirmed by SMS.
-- **Payments:** handled by Razorpay. The price comes from the database, never from the browser. A payment counts only after the payment server checks Razorpay's signature with a secret key that never leaves the server, and Razorpay confirms the payment was captured for that order and amount; each payment counts once. Webhooks are accepted only with a valid signature. Card, UPI and bank details go only to Razorpay.
+- **Payments:** website/direct APK use Razorpay; the Play Store AAB uses Google Play Billing. Prices and entitlement dates come from the database. Razorpay payments require a valid checkout signature and confirmation from Razorpay; Play purchases require a verified Google Play purchase token tied to the signed-in account. Both are applied once on the server. Card, UPI and bank details go only to the selected provider.
 - **Business rules are enforced in the database:** stock cannot go negative, payments cannot exceed the invoice balance, invoices cannot be deleted (only cancelled), document numbers are permanent, and records still used by other records cannot be deleted.
 - **Edit conflicts are detected:** if two people edit the same record, the second save is warned instead of silently overwriting.
 - **Files** go to a **private** storage bucket (20 MB limit per file). They open only through signed links that expire after 10 minutes.
@@ -89,11 +89,11 @@ The Business, with our help where we host the App, will:
 
 ## Report a security problem (responsible disclosure)
 
-Email **[support email]** with the subject **Security report**. Please include the steps to reproduce, what you could access, and how to contact you.
+Email **suryasetusupport@gmail.com** with the subject **Security report**. Please include the steps to reproduce, what you could access, and how to contact you.
 
 - We acknowledge reports within 24 hours and aim to fix serious issues within 30 days.
 - Please test only with accounts you own, do not view, change or delete other people’s data, do not run denial-of-service or spam tests, and give us reasonable time to fix the issue before telling anyone else.
 - We will not take legal action against good-faith research that follows these rules.
 - We do not run a paid bug bounty.
 
-Contact: [Legal entity name], [Registered address] · [support email] · [phone]
+Contact: [Legal entity name], [Registered address] · suryasetusupport@gmail.com · +91 9302430148

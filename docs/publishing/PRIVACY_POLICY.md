@@ -4,8 +4,8 @@
 
 **App:** SuryaSetu (“the App”)
 **Published by:** [Legal entity name], [Registered address] (“we”, “us”)
-**Effective date:** [Effective date]
-**Web address of this policy:** [website URL]/privacy.html
+**Effective date:** 9 December 2026
+**Web address of this policy:** https://suryasetu-l93p.netlify.app/privacy.html
 
 ## 1. Who this policy is for
 
@@ -74,8 +74,8 @@ The App only holds what staff type in, upload or import, plus what is needed to 
 **Subscription and payments** (cloud mode)
 - For each business: its name, its company code, the dates of its free trial and paid period, and its plan.
 - To give one free trial per person, a one-way code (a salted hash) made from the email address and the mobile number of each person who started a free trial. The address and number cannot be read back from it. It is kept after the account is deleted, only to recognise a repeat free trial.
-- For each payment: the plan, the amount, the date, the period it pays for, and the order and payment ids from Razorpay. This is kept for our accounts and tax records.
-- Payments are made on the Razorpay payment page. Card, UPI and bank details go to **Razorpay** (Razorpay Software Pvt. Ltd., a payment aggregator authorised by the Reserve Bank of India) and are handled under its own privacy policy. We never see or store them. The admin’s name, email and mobile number are passed to Razorpay to fill in the payment page.
+- For each payment: the plan, amount, date, paid period and payment provider’s transaction reference. Razorpay order/payment ids or the Google Play order id are kept for our accounts and tax records. The Google Play purchase token is checked with Google’s purchase API; we store only a one-way hash of it to prevent a purchase from being applied twice.
+- Website and direct-APK payments are made through **Razorpay** (Razorpay Software Pvt. Ltd., a payment aggregator authorised by the Reserve Bank of India). Google Play edition payments are made through **Google Play**. Card, UPI and bank details go to the selected provider and are handled under its privacy policy; we never see or store them. The admin’s name, email and mobile number are passed to Razorpay to prefill its payment page. For Google Play, the purchase token is sent to our server only to verify and record the purchase with Google.
 
 **Technical data**
 - When you use cloud mode, Supabase and the web host receive the technical details every website receives: IP address, browser type, the time of the request and the address requested. They keep standard service logs under their own policies. The App itself does not add tracking to these.
@@ -104,7 +104,7 @@ The data is used only to run the Business’s work in the App:
 
 - **Staff of the Business**, according to their role. In cloud mode, the database itself enforces these rules (row-level security), not just the screens. Colleagues joining an existing business have no access until an admin approves them.
 - **Service providers** that host the App for the Business (in cloud mode): Supabase (database, sign-in and file storage), the web host (for example Netlify, which serves the program files), and, if the Business sets one up, an email-sending service (for example Brevo or Resend) for confirmation and password-reset emails. They process data on the Business’s behalf.
-- **Razorpay**, only when an admin pays for a subscription: the details listed under “Subscription and payments”.
+- **Razorpay**, when an admin pays on the website or direct APK, and **Google Play**, when an admin pays in the Play Store edition: the payment and verification details listed under “Subscription and payments”.
 - **Other apps you choose to open.** Tapping a WhatsApp button opens WhatsApp (wa.me) with the phone number and any pre-filled text. Tapping a phone number opens your dialler. Tapping an email opens your email app. “Open in Google Maps” sends the saved site coordinates to Google Maps. Scanning an invoice’s UPI QR code opens the payer’s own UPI app. These happen only when you tap them, and those services’ own privacy policies apply.
 - **Authorities**, when the law requires it, for example tax authorities or a court order.
 
@@ -120,7 +120,7 @@ The DPDP Act allows transfer outside India except to countries the Central Gover
 ## 8. How long data is kept
 
 - **Invoices, receipts, payments, purchase orders, expenses and related records** are kept for as long as tax law requires. Under the Central Goods and Services Tax Act, 2017, registered persons must keep their books of account and records until **72 months (six years) from the due date of the annual return** for the year they relate to, and longer if an appeal, investigation or proceeding is pending. Companies must also keep books of account for eight financial years under the Companies Act, 2013. The App therefore **does not allow invoices to be deleted**; they can only be cancelled.
-- **Leads that did not become customers:** until the Business deletes them, which it should do once they are no longer needed (we suggest a review every [Lead retention period]).
+- **Leads that did not become customers:** until the Business deletes them, which it should do once they are no longer needed (we suggest a review every 24 months).
 - **Customer and project records:** while the customer relationship, warranty or AMC continues, then for any period required by law.
 - **Employee records:** for the period required by labour and tax laws.
 - **Staff user accounts:** until the account is deleted.
@@ -148,7 +148,7 @@ Under the DPDP Act you have the right to:
 - **Have a grievance resolved**, by the Business or by us, before going to the Data Protection Board of India.
 - **Nominate** another person to exercise your rights if you die or become unable to.
 
-You can delete your own staff account inside the App: **Settings → Delete my account**. To use your other rights, see our Data Deletion page at [website URL]/delete-account.html, or write to [support email]. We may ask you to confirm your identity first. You also have a duty not to file false or frivolous complaints and not to impersonate others.
+You can delete your own staff account inside the App: **Settings → Delete my account**. To use your other rights, see our Data Deletion page at https://suryasetu-l93p.netlify.app/delete-account.html, or write to suryasetusupport@gmail.com. We may ask you to confirm your identity first. You also have a duty not to file false or frivolous complaints and not to impersonate others.
 
 ## 11. Children
 
@@ -158,11 +158,11 @@ The App is for businesses and their adult staff. It is not meant for anyone unde
 
 In line with the DPDP Act, the Information Technology Act, 2000 and the rules made under it:
 
-**[Grievance Officer name]**, Grievance Officer
+**Madhuvan Jain**, Grievance Officer
 [Legal entity name], [Registered address]
-Email: [support email] · Phone: [phone]
+Email: suryasetusupport@gmail.com · Phone: +91 9302430148
 
-We acknowledge complaints within 24 hours and aim to resolve them within 15 days. Full details are at [website URL]/grievance.html.
+We acknowledge complaints within 24 hours and aim to resolve them within 15 days. Full details are at https://suryasetu-l93p.netlify.app/grievance.html.
 
 ## 13. Browser storage and cookies
 
@@ -175,4 +175,4 @@ We may update this policy when the App or the law changes. We will change the ef
 ## 15. Contact
 
 [Legal entity name], [Registered address]
-Email: [support email] · Phone: [phone] · Website: [website URL]
+Email: suryasetusupport@gmail.com · Phone: +91 9302430148 · Website: https://suryasetu-l93p.netlify.app

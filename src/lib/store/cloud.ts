@@ -470,6 +470,10 @@ export class CloudBackend implements Backend {
     return this.payServer<{ paidUntil: string }>('verify-payment', r);
   }
 
+  verifyPlayPurchase(r: { productId: string; purchaseToken: string }) {
+    return this.payServer<{ paidUntil: string; already?: boolean }>('verify-play-purchase', r);
+  }
+
   onRemoteChange(cb: (c: RemoteChange) => void): () => void {
     const handle = (p: { eventType: string; new: unknown; old: unknown }) => {
       if (p.eventType === 'DELETE') {

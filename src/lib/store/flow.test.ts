@@ -51,6 +51,19 @@ describe('lead → quotation → order → project → invoice', () => {
     expect(inv.projectId).toBe(project!.id);
   });
 
+  it('saves guest quotations without a customer and requires one before order confirmation or invoicing', async () => {
+    await expect(s.create('quotations', { date: '2026-05-01', items: [line(100)] }))
+      .rejects.toThrow(/Choose a customer or select Guest customer/);
+
+    const quote = await s.create('quotations', {
+      guestCustomer: true, date: '2026-05-01', items: [line(100)],
+    });
+    expect(quote.guestCustomer).toBe(true);
+    expect(quote.customerId).toBeFalsy();
+    await expect(s.confirmQuotation(quote.id)).rejects.toThrow(/Select or create a customer/);
+    await expect(s.quotationToInvoice(quote.id)).rejects.toThrow(/Select or create a customer/);
+  });
+
   it('an invoiced quotation is locked; rejected or expired ones cannot be confirmed or invoiced', async () => {
     const c = await s.create('customers', { name: 'C', phone: '9876543211' });
     const other = await s.create('customers', { name: 'D', phone: '9876543212' });

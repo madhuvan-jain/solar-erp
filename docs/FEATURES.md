@@ -347,7 +347,7 @@ Settings are split into tabs, one subject each; the open tab is part of the addr
 | Purchase & stock | Admin | Purchase order terms, delivery challan note |
 | Documents & print | Admin | Logo, signature / stamp, layout (Classic, Modern, Compact), accent colour, tagline, UPI ID, UPI QR on invoices, footer line; live preview link |
 | Users & access | Admin | Cloud mode: the **company code** staff join with, **Copy invite link**, **Change code**. List users with mobile numbers. Edit name, mobile, role, access rights, active. **Delete user.** In device mode also add users and set passwords |
-| Subscription | Admin (cloud mode) | The trial or plan and its end date; on the website the four plans (1, 3, 6, 12 months: ₹1,000 / ₹2,500 / ₹4,500 / ₹7,500, GST included) with **Pay** through Razorpay, and the payments made. In the Android and iPhone apps the status only |
+| Subscription | Admin (cloud mode) | The trial or plan and its end date; website and direct APK offer the four plans through Razorpay; the Google Play AAB offers them through Play Billing; the iPhone app shows status only. Every purchase is verified server-side and recorded in payment history. |
 | Alerts | Everyone | Choose which alerts you get (see Alerts) |
 | My account | Everyone | Mobile number (changing it needs a code sent to your email in cloud mode, or your current password in device mode), change password, appearance (System, Light, Dark), delete my account |
 | Backup & data | Admin | Download backup (JSON), restore from backup, demo data (device mode) |
@@ -591,8 +591,8 @@ password reset is available; phone reset is shown as coming soon and will requir
   - email and Indian mobile-number format validation; ownership is not verified in this release;
   - each business completely separate from every other, checked by the database;
   - the subscription checked by the database on every change (a modified app or "mod APK" cannot unlock anything);
-  - payments verified on the server (Razorpay signature with a secret key, payment confirmed with Razorpay, each payment counted once).
-- Android and iPhone apps: the same Content-Security-Policy, built into the app (only the App's own code runs; network only to your Supabase project). No prices or payment links inside the store apps.
+  - website/direct-APK payments verified with Razorpay's signature and API, and Play purchases verified with the Google Play Developer API; each payment counts once.
+- Android apps: the direct APK uses native Razorpay Checkout, and the Play AAB uses Google Play Billing. The iPhone app remains status-only. Native payments connect only to their payment provider and the Supabase project.
 - Camera and location are used only when you take a site photo, and only after you allow them. Photos stay in your business's storage.
 - Device mode: passwords stored as PBKDF2 hashes; nothing sent to any server.
 - No ads, no analytics, no tracking. The India map uses data bundled with the App.

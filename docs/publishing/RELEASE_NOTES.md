@@ -2,7 +2,44 @@
 
 App: SuryaSetu (“the App”)
 
-## Version 1.2.0 — your own business account, free trial and subscriptions ([Effective date])
+## Version 1.2.3 — subscription checkout
+
+### Store version (max 500 characters on Play)
+
+```
+Subscription checkout is ready: Razorpay on the website and direct-download Android app, and Google Play Billing in the Play Store app. Payments are verified by the server.
+```
+
+### Details
+- **Website and direct-download APK:** added Razorpay Standard Checkout for subscription plans, with server-side order creation and signature verification.
+- **Play Store app:** uses Google Play Billing for subscriptions.
+- **Payment safety:** payment secrets stay on the server; a payment activates a plan only after server verification.
+
+## Version 1.2.2 — policy contact updates
+
+### Store version (max 500 characters on Play)
+
+```
+Updated public support and grievance contact information and refreshed the account deletion and pricing policy pages.
+```
+
+### Details
+- **Policy pages:** updated the confirmed support email, phone, grievance officer, effective date, jurisdiction, lead review period, refund rule and draft liability cap.
+- **Android app:** included the updated policy pages in the bundled app.
+
+## Version 1.2.1 — guest quotations
+
+### Store version (max 500 characters on Play)
+
+```
+Create quotations before customer details are available. Guest quotations do not create placeholder customers; link a real customer before converting a quotation to an order or invoice.
+```
+
+### Details
+- **Guest quotations:** choose Guest customer when the customer is not yet known, add the required products, and save the quotation. Link a real customer before confirming it as an order or converting it to an invoice.
+- **Website pricing:** the landing page now displays current subscription plans and savings in a responsive, high-contrast layout.
+
+## Version 1.2.0 — your own business account, free trial and subscriptions (9 December 2026)
 
 ### Store version (max 500 characters on Play)
 
@@ -12,7 +49,7 @@ Start your company's own private account in minutes and bring your whole team: s
 
 ### Details
 - **Your own business account:** "Create account → Start my business" sets up a private business for your company, with you as its admin. Staff choose "Join my company" and type the **company code** (or open your invite link); you approve them in Settings → Users & access. Change the code at any time.
-- **Free trial and plans (website):** every new business gets 15 days free with every feature. Then plans of 1, 3, 6 or 12 months (₹1,000 / ₹2,500 / ₹4,500 / ₹7,500, GST included), paid on the website through Razorpay (UPI, cards, net banking, wallets) in **Settings → Subscription**. Paying early adds the new plan after the current one. No automatic renewal.
+- **Free trial and plans:** every new business gets 15 days free with every feature. Then plans of 1, 3, 6 or 12 months (₹1,000 / ₹2,500 / ₹4,500 / ₹7,500, GST included), paid through Razorpay on the website/direct APK or Google Play Billing in the Play Store app. Paying early adds the new plan after the current one. No automatic renewal.
 - **After a trial or plan ends:** nothing is lost. Everyone can still view, print and export everything; changes pause until a plan is bought.
 - **Kept apart and secure:** each business sees only its own people, records, files, numbering and enquiries — checked by the database itself. Payments are verified on the server.
 - **Website enquiry form per business:** Settings → General shows your form's link; enquiries arrive as leads in your business only.
@@ -20,9 +57,9 @@ Start your company's own private account in minutes and bring your whole team: s
 - **Delete my account:** when the last person of a business deletes their account, the business and all its records are deleted too, and its uploaded files within 15 days (download a backup first).
 - **New page:** Pricing, cancellation and refunds. Privacy policy and terms updated for payments.
 - **Fix: the installed website opens without internet with its full look.** The offline copy used to keep the page but not its stylesheet and scripts, so after an update (or on a first install) it could open blank or unstyled when the connection was down. Every file of a version is now saved when that version installs.
-- (Store version text above leaves out prices on purpose: store apps may not point to payment outside the store.)
+- The Play Store app uses Google Play Billing; the direct-download APK and website use Razorpay. The iPhone app remains status-only.
 
-## Version 1.1.0 — stock, documents, exports and safe updates ([Effective date])
+## Version 1.1.0 — stock, documents, exports and safe updates
 
 ### Store version (max 500 characters on Play)
 
@@ -56,7 +93,7 @@ Built-in GPS camera: site photos stamped with place, map, time and QR, filed on 
 - **Reports:** purchase GST counts goods actually received; HSN summary with quantity, unit code, B2B/B2C and each tax.
 - **Fixes:** many from a full review — stock per warehouse never below zero, upload retries without copies, safe large backups, cloud restore of device files, CSV import column checks, and more.
 
-## Version 1.0.0 — first release ([Effective date])
+## Version 1.0.0 — first release
 
 ### Store version (paste into Play “Release notes” and App Store “What’s New”, max 500 characters on Play)
 

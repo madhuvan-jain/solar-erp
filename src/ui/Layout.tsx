@@ -1,5 +1,6 @@
 import { connectPrefs } from '../lib/prefs';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { App as CapacitorApp } from '@capacitor/app';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { BRAND } from '../config/brand';
 import { MODULES, getEntity } from '../modules/registry';
@@ -18,12 +19,16 @@ import { hasUnsavedChanges } from './unsaved';
 import { usePhone } from './useMedia';
 import { isBusy } from './busy';
 import { SubscriptionBanner } from './pages/Subscription';
+import { isDemoStorageRoot } from '../lib/store/workspace';
+import { isNativeApp } from '../lib/nativeSave';
+import { nativeBackIntent } from './nativeBack';
 
 /** Screens that are not a data module but still appear as apps on the home screen. */
 export const EXTRA_APPS = [
   { key: 'dashboard', label: 'Dashboard', icon: 'dashboard', color: '#0f6b5c', desc: 'KPIs, charts, India sales map', to: '/dashboard' },
   { key: 'reports', label: 'Reports', icon: 'reports', color: '#334155', desc: 'Sales, GST, cash flow, leads', to: '/reports' },
   { key: 'alerts', label: 'Alerts', icon: 'alerts', color: '#b91c1c', desc: 'Overdue and due-soon items', to: '/alerts' },
+  { key: 'guide', label: 'Guide', icon: 'documents', color: '#0e7490', desc: 'How to use SuryaSetu', to: '/guide' },
   { key: 'settings', label: 'Settings', icon: 'settings', color: '#475569', desc: 'Company, print templates, users', to: '/settings' },
 ];
 
@@ -49,12 +54,46 @@ const demoLoaded = () => !!demoState();
 /** `confirmed`: the person already said yes to signing out (and to losing unsaved changes). */
 export function Layout({ onSignOut }: { onSignOut: (confirmed?: boolean) => void }) {
   const store = useStore();
-  const { confirm } = useFeedback();
+  const { confirm, toast } = useFeedback();
   const user = store.user!;
   const nav = useNavigate();
   const phone = usePhone();
   const [online, setOnline] = useState(navigator.onLine);
   const loc = useLocation();
+  const handleNativeBack = useRef<() => void>(() => {});
+  const reportNativeBackError = (action: string, error: unknown) => {
+    console.error(action, error);
+    const detail = error instanceof Error ? `: ${error.message}` : '';
+    toast(`${action}${detail}`, true);
+  };
+  handleNativeBack.current = () => {
+    const intent = nativeBackIntent(loc.pathname, window.history.state);
+    if (intent === 'exit') {
+      void CapacitorApp.exitApp().catch((error: unknown) => reportNativeBackError('Could not exit the Android app', error));
+    } else if (intent === 'back') {
+      nav(-1);
+    } else {
+      nav('/');
+    }
+  };
+  useEffect(() => {
+    if (!isNativeApp()) return;
+    let active = true;
+    let listener: { remove: () => Promise<void> } | undefined;
+    void CapacitorApp.addListener('backButton', () => handleNativeBack.current())
+      .then((registered) => {
+        if (active) listener = registered;
+        else void registered.remove().catch((error: unknown) => console.error('Could not remove the Android back-button listener', error));
+      })
+      .catch((error: unknown) => {
+        if (active) reportNativeBackError('Could not register the Android back-button listener', error);
+        else console.error('Could not register the Android back-button listener', error);
+      });
+    return () => {
+      active = false;
+      if (listener) void listener.remove().catch((error: unknown) => console.error('Could not remove the Android back-button listener', error));
+    };
+  }, []);
   useEffect(() => {
     const on = () => setOnline(true), off = () => setOnline(false);
     window.addEventListener('online', on); window.addEventListener('offline', off);
@@ -98,6 +137,7 @@ export function Layout({ onSignOut }: { onSignOut: (confirmed?: boolean) => void
   const company = store.settings();
   const companyName = company.companyName?.trim() || BRAND.name;
   const companyLogo = useFileUrl(store, company.logo);
+  const exitDemoHref = `${window.location.pathname}${window.location.hash || '#/'}`;
 
   // Like a social app: a short "are you sure?" before signing out.
   const askSignOut = async () => {
@@ -142,6 +182,10 @@ export function Layout({ onSignOut }: { onSignOut: (confirmed?: boolean) => void
 
   return (
     <div className={'shell' + (bottomBar ? ' has-bottom-nav' : '')}>
+      {isDemoStorageRoot() && <div className="demo-workspace-banner no-print">
+        <span><strong>Isolated demo workspace</strong> · Changes here never affect your cloud business.</span>
+        <a className="btn sm" href={exitDemoHref}>Exit demo</a>
+      </div>}
       <header className="appbar no-print">
         <div className="appbar-row">
           {/* Already on the home screen: no button back to it. */}

@@ -29,7 +29,7 @@ const files = [
 let changed = 0;
 const write = (file, text) => { changed++; if (!dry) writeFileSync(file, text); };
 for (const file of files) {
-  if (file.endsWith('docs/publishing/README.md')) continue; // the table explaining the placeholders stays as it is
+  if (file === join('docs', 'publishing', 'README.md')) continue; // the table explaining the placeholders stays as it is
   let s = readFileSync(file, 'utf8');
   const before = s;
   for (const [k, v] of placeholders) if (String(v).trim()) s = s.split(`[${k}]`).join(String(v).trim());
@@ -71,7 +71,7 @@ if (newId && newId !== cap.appId) {
 // Anything still to fill?
 const left = new Set();
 for (const file of files) {
-  if (file.endsWith('docs/publishing/README.md')) continue;
+  if (file === join('docs', 'publishing', 'README.md')) continue;
   const s = existsSync(file) ? readFileSync(file, 'utf8') : '';
   for (const m of s.matchAll(/\[(Legal entity name|Registered address|Grievance Officer name|support email|phone|website URL|Effective date|Jurisdiction city|Lead retention period|Fees and refund terms|Liability cap amount|Copyright year|SMS provider name|Demo account email|Demo account password|Play package id)\]/g)) left.add(`${m[0]} in ${file}`);
 }

@@ -88,7 +88,9 @@ export const ENTITIES: Entity[] = [
     statusField: 'status', numberPrefix: 'QT', fyNumberField: 'date', printable: true,
     computed: [{ key: 'grandTotal', label: 'Total', type: 'money' }],
     fields: [
-      { key: 'customerId', label: 'Customer', type: 'ref', ref: 'customers', required: true, list: true },
+      { key: 'customerId', label: 'Customer', type: 'ref', ref: 'customers', list: true,
+        help: 'Choose a saved customer or select Guest customer if their details are not available yet.' },
+      { key: 'guestCustomer', label: 'Guest customer', type: 'bool', default: false, hidden: true },
       { key: 'leadId', label: 'Lead', type: 'ref', ref: 'leads' },
       { key: 'date', label: 'Date', type: 'date', required: true, list: true },
       { key: 'validTill', label: 'Valid till', type: 'date' },

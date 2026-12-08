@@ -3,7 +3,7 @@ import { uid } from '../format';
 import { toMobile } from '../validate';
 import { isValidLevel } from '../rbac';
 import { AppError, ConflictError, MIN_PASSWORD, type AppUser, type Backend, type DataMap, type FileRef, type MobileStatus, type Numbering, type RemoteChange, type ReplaceOptions } from './types';
-import { MAIN, ROOT, currentWorkspace, prefixOf, useWorkspace, workspacePrefix } from './workspace';
+import { MAIN, ROOT, currentWorkspace, prefixOf, storageRoot, useStorageRoot, useWorkspace, workspacePrefix } from './workspace';
 import { bytesToDataUrl, dataUrlToBytes, getFile, putFile } from './fileStore';
 import { UnreadableList, changeList, getList, removeLists, setList } from './recordStore';
 import { DATA_FORMAT, getCopy, listCopies, migrate, newerDataMessage, saveCopy, type CopyReason, type SafetyCopyInfo } from './safety';
@@ -26,7 +26,7 @@ function readKey<T>(fullKey: string, fallback: T): T {
 }
 const read = <T,>(key: string, fallback: T): T => readKey(wp() + key, fallback);
 /** Device-wide keys: which businesses exist and who is signed in. */
-const readRoot = <T,>(key: string, fallback: T): T => readKey(ROOT + key, fallback);
+const readRoot = <T,>(key: string, fallback: T): T => readKey(storageRoot() + key, fallback);
 
 function write(key: string, value: unknown, prefix = wp()) {
   try {
@@ -96,13 +96,14 @@ export class LocalBackend implements Backend {
    *  this tab write there: this tab then counts as signed out and reloads. */
   private mine: Session | null = null;
 
-  constructor() {
+  constructor(storagePrefix = ROOT) {
+    useStorageRoot(storagePrefix);
     // Pick up the business of whoever is signed in on this device.
     this.mine = this.session();
     useWorkspace(this.mine?.w || MAIN);
     if (typeof window !== 'undefined') {
       window.addEventListener('storage', (e) => {
-        if (e.key !== ROOT + 'session' || !this.mine) return;
+        if (e.key !== storageRoot() + 'session' || !this.mine) return;
         const s = this.session();
         if (!s || s.w !== this.mine.w || s.u !== this.mine.u) location.reload();
       });
@@ -116,7 +117,7 @@ export class LocalBackend implements Backend {
     if (!s) return null;
     return typeof s === 'string' ? { w: MAIN, u: s } : s;
   }
-  private setSession(w: string, u: string) { write('session', { w, u }, ROOT); this.mine = { w, u }; useWorkspace(w); }
+  private setSession(w: string, u: string) { write('session', { w, u }, storageRoot()); this.mine = { w, u }; useWorkspace(w); }
 
   private workspaces(): Workspace[] {
     const extra = readRoot<Workspace[]>('workspaces', []);
@@ -390,7 +391,7 @@ export class LocalBackend implements Backend {
     await setList(prefix + 'data:_settings', [{ id: uid(), createdAt: now, updatedAt: now, version: 1, companyName: company.trim() } as Rec]);
     write('entities', ['_settings'], prefix);
     write('format', DATA_FORMAT, prefix);
-    write('workspaces', [...readRoot<Workspace[]>('workspaces', []), { id, name: company.trim(), createdAt: now }], ROOT);
+    write('workspaces', [...readRoot<Workspace[]>('workspaces', []), { id, name: company.trim(), createdAt: now }], storageRoot());
     this.setSession(id, u.id);
     return { user: publicUser(u), recoveryCode };
   }
@@ -419,7 +420,7 @@ export class LocalBackend implements Backend {
   }
 
   async signOut(): Promise<void> {
-    localStorage.removeItem(ROOT + 'session');
+    localStorage.removeItem(storageRoot() + 'session');
     this.mine = null;
   }
 
@@ -496,9 +497,9 @@ export class LocalBackend implements Backend {
       const prefix = prefixOf(w);
       for (const k of Object.keys(localStorage)) if (k.startsWith(prefix)) localStorage.removeItem(k);
       await removeLists(prefix); // its records in the file store too
-      write('workspaces', readRoot<Workspace[]>('workspaces', []).filter((x) => x.id !== w), ROOT);
+      write('workspaces', readRoot<Workspace[]>('workspaces', []).filter((x) => x.id !== w), storageRoot());
     } else this.removeUser(me.id);
-    localStorage.removeItem(ROOT + 'session');
+    localStorage.removeItem(storageRoot() + 'session');
     useWorkspace(MAIN);
   }
 
